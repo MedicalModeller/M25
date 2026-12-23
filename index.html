@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 16, 23 December 2026
+     VERSION 17, 23 December 2026
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -45,6 +45,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff;display:bloc
 </style>
 <header><div class="in"><h1>M25 live</h1>
 <p class="note" id="stat" role="status">Fetching the latest traffic...</p><div class="b"><button id="again">Refresh</button> <button id="mode" aria-pressed="true">Real speeds</button> <button id="move" aria-pressed="true">Moving cars</button> <button id="wet" aria-pressed="false">Weather</button>
+<a class="fb" href="https://tube.trent-park.org/" title="Live Tube, Overground, DLR, Elizabeth line and bus maps, also by TudorDesigns">Tube Live</a>
 <a class="fb" href="https://forms.gle/BzYX2rx3Sgv4gb5V9" target="_blank" rel="noopener" title="Spotted a problem or got an idea? Tell us here.">Send feedback</a>
 <a class="ko" href="https://ko-fi.com/O3K529OQJO" target="_blank" rel="noopener" title="M25 live is free to use. If it helps you, a coffee keeps it going."><img height="36" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com"></a></div>
 <p class="note" id="about"></p></div></header>
@@ -85,7 +86,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns. Version 16, 23 December 2026.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 17, 23 December 2026.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
