@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>M25 live signs and limits</title>
+<title>M25 live traffic speeds</title>
 <meta name="description" content="A tube-map style ring of the M25 showing the speed limits, overhead sign messages and incidents reported in each direction.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
@@ -28,31 +28,37 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff;display:bloc
 .b{display:flex;gap:8px;flex-wrap:wrap}
 .b button{background:none;border:2px solid #fff;border-radius:8px;padding:0 14px;cursor:pointer}
 .b button[aria-pressed=true]{background:#fff;color:#0b4da2}
+.b{align-items:center}.fb{color:#fff;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;padding:0 6px;text-underline-offset:3px}.ko{display:inline-flex;align-items:center;min-height:44px;color:#fff}.ko img{height:36px;width:auto;border:0;display:block}
 .note{flex-basis:100%;font-size:15px}#stat{flex:1 1 300px;font-size:17px;font-weight:600}
 </style>
 <header><div class="in"><h1>M25 live</h1>
-<p class="note" id="stat" role="status">Fetching the latest limits...</p><div class="b"><button id="again">Refresh</button> <button id="move" aria-pressed="true">Moving cars</button></div>
-<p class="note">The colours show speed limits on the overhead signs and at roadworks, not how fast traffic is moving. A run of 40s often means a queue. Green means no temporary limit has been reported, which doesn't always mean the road is clear. The feed can run well behind, so always follow the signs on the road.</p></div></header>
+<p class="note" id="stat" role="status">Fetching the latest limits...</p><div class="b"><button id="again">Refresh</button> <button id="mode" aria-pressed="true">Real speeds</button> <button id="move" aria-pressed="true">Moving cars</button> <button id="wet" aria-pressed="false">Weather</button>
+<a class="fb" href="https://forms.gle/BzYX2rx3Sgv4gb5V9" target="_blank" rel="noopener" title="Spotted a problem or got an idea? Tell us here.">Send feedback</a>
+<a class="ko" href="https://ko-fi.com/O3K529OQJO" target="_blank" rel="noopener" title="M25 live is free to use. If it helps you, a coffee keeps it going."><img height="36" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com"></a></div>
+<p class="note" id="about"></p></div></header>
 <style>
-#mid .board{margin:14px auto 0}@media(max-width:899px){#mid .board{display:none}}@media(min-width:900px){#under{display:none}}#under{padding:0 0 22px}
-.board{background:#101214;color:#ffb81c;border-radius:6px;padding:9px 14px 7px;font-size:15px;font-weight:600;line-height:1.35;text-align:center;width:fit-content;max-width:100%;margin:0 auto}.board small{display:block;color:#d3d8de;font-size:13px;font-weight:400}.board+.board{margin-top:8px!important}
+.boards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}.boards .board{margin:0!important}#mid .boards{margin-top:14px;flex-wrap:nowrap}@media(max-width:899px){#mid .boards{display:none}}@media(min-width:900px){#under{display:none}}#under{padding:0 0 22px}
+.board{background:#101214;color:#ffb81c;border-radius:6px;padding:9px 14px 7px;font-size:15px;font-weight:600;line-height:1.35;text-align:center;width:fit-content;max-width:100%;margin:0 auto}.board small{display:block;color:#d3d8de;font-size:13px;font-weight:400}
 .low h2{margin-top:30px}.low h2:first-child{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 56px;margin-top:8px}.grid .board{margin:0;text-align:left}.gone{padding:10px 0}details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
+.ico{cursor:pointer;outline:none}.ico:hover>:nth-child(2),.ico:focus-visible>:nth-child(2){stroke:#f0a500;stroke-width:3}
+#pop{position:absolute;z-index:5;width:max-content;max-width:min(300px,100%);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 14px 14px;box-shadow:0 8px 24px #0005}#pop[hidden]{display:none}#pop h3{margin:0 44px 10px 0;font-size:18px;line-height:1.2}#pop small{display:block;font-weight:400;font-size:14px}#pop .board{width:auto;font-size:18px}#pop .board+.board,#pop p{margin-top:8px}#pop p{font-size:15px}
+#shut{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer}
 #how{text-align:center;font-size:clamp(17px,2vw,20px);line-height:1.3;font-weight:600;padding-top:16px}#map{position:relative;padding-block:10px}
 svg{display:block;width:100%}
 svg text{font-family:Overpass,Arial,sans-serif;fill:var(--ink)}
 .hit{fill:none;stroke:transparent;stroke-width:44;cursor:pointer;outline:none}
 .hit:focus-visible{stroke:#f0a50066}
-@media(max-width:560px){#mid .two{gap:6px}#mid .two span{font-size:13px;line-height:1.35}}#mid .dial{display:block;width:clamp(64px,11vw,124px);margin:0 auto 6px}#mid strong{color:var(--ink)}#mid{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
+@media(max-width:560px){#mid .two{gap:6px}#mid .two span{font-size:13px;line-height:1.35}}#mid h2 small{display:block;font-size:clamp(13px,1.5vw,16px);font-weight:600;line-height:1.35;color:var(--soft);margin-top:4px}#mid .dial{display:block;width:clamp(64px,11vw,124px);margin:0 auto 6px}#mid strong{color:var(--ink)}#mid{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);text-align:center;pointer-events:none}
 #mid h2{margin-bottom:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .two b{display:block;font-size:clamp(34px,6vw,68px);line-height:1;font-weight:800}
 .two span{font-size:15px;color:var(--soft);display:block}
 .two i{display:block;height:8px;border-radius:4px;margin:6px 0}
 .key{display:flex;flex-wrap:wrap;gap:6px 20px;justify-content:center;font-size:15px;padding-bottom:26px}
-.key span{display:flex;gap:7px;align-items:center}
+.key span[hidden]{display:none!important}.key span{display:flex;gap:7px;align-items:center}
 </style>
-<main><div class="in"><p id="how">Click or tap the road between two junctions to see if there is a speed restriction or a sign message.</p><div id="map"><svg id="svg" role="group" aria-label="Ring map of the M25. Outer track clockwise, inner track anticlockwise."></svg>
-<div id="mid" aria-live="polite"></div></div><div id="under"></div><div class="key" id="key"></div></div>
+<main><div class="in"><p id="how">Click between two junctions to see the speed and any restriction, or click a gantry sign to read it.</p><div id="map"><svg id="svg" role="group" aria-label="Ring map of the M25. Outer track clockwise, inner track anticlockwise."></svg>
+<div id="mid" aria-live="polite"></div><div id="pop" role="dialog" aria-label="Sign message" hidden></div></div><div id="under"></div><div class="key" id="key"></div></div>
 <style>
 .low{background:light-dark(#e9f0f9,#121f33);padding-block:32px 40px}
 .low .in{display:block}
@@ -61,10 +67,12 @@ svg text{font-family:Overpass,Arial,sans-serif;fill:var(--ink)}
 #list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 56px;margin-top:8px}
 footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:inherit}
 </style>
-<div class="low"><div class="in"><h2>Messages on the overhead signs</h2><div id="msgs" class="grid"><p>Fetching...</p></div><details id="more" hidden><summary>Other messages, such as journey times and campaigns</summary><div id="others" class="grid"></div></details>
+<div class="low"><div class="in"><div id="slowbox"><h2>Slowest stretches</h2><div id="slow" class="grid"></div></div>
+<h2>Messages on the overhead signs</h2><div id="msgs" class="grid"><p>Fetching...</p></div><details id="more" hidden><summary>Other messages, such as journey times and campaigns</summary><div id="others" class="grid"></div></details>
+<div id="wxbox" hidden><h2>Weather round the M25</h2><p id="wxnote" class="gone"></p><div id="wxlist" class="grid"></div></div>
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. An unofficial page by TudorDesigns.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -73,6 +81,9 @@ const J=[['1a','A206','Dartford',1],['1b','A225','Dartford',1],['2','A2','Darent
 const N=J.length,X=N-1,mot=j=>/M/.test(j[1]);
 const bands=[[60,'s1','60'],[50,'s2','50'],[40,'s3','40'],[1,'s4','30 or less']];
 const col=v=>v?`var(--${(bands.find(b=>v>=b[0])||bands[3])[1]})`:ready?'var(--s0)':'var(--none)';
+const SB=[[52.5,'s0','55 mph or more'],[37.5,'s1','40 to 50'],[22.5,'s2','25 to 35'],[7.5,'s3','10 to 20'],[.1,'s4','Under 10']];
+const scol=v=>v?`var(--${SB.find(b=>v>=b[0])[1]})`:'var(--none)';
+const near5=v=>Math.max(5,Math.round(v/5)*5);
 const st={sel:13,move:!matchMedia('(prefers-reduced-motion:reduce)').matches};
 let V=[[],[]],cars=[.12,.62],D=[[],[]],P=[],nodes=[],L=0,els=[],segs={},ready=false;
 const ix=n=>J.findIndex(j=>j[0]===String(n).toLowerCase());
@@ -93,18 +104,56 @@ function stretches(x){
   for(let k=0;k<len;k++)s.push((from+k)%N);
   return len>6?null:{d,s};
 }
-let missed=0,signs=null,incs=null;
+let SP=[Array(N).fill(0),Array(N).fill(0)],bySpeed=true,timed=0,missed=0,signs=null,incs=null;
 // Kilometres round the M25 at each junction. Sign numbers count in tenths of a kilometre from 4000.
 const KM=[5.7,7.5,8.8,14,19.6,26.3,41.6,46,51.4,62.8,72.4,80.2,83.8,88.8,91.8,95,102.6,110.5,112.5,116.4,118.2,122.8,123.7,129.7,134,138.2,147.1,152.7,159.7,172.4,176.8,185.4,186.6];
 function spot(x){
-  const m=/(\d{4})([A-Z])\s*$/i.exec(x.id||'');if(!m)return null;
+  const m=/(\d{4})([A-Z])\d?\s*$/i.exec(x.id||'');if(!m)return null;
   const k=m[1]/10-400,c=m[2].toUpperCase();if(k<0||k>190)return null;
   const d='AJK'.includes(c)?0:'BLM'.includes(c)?1:/anti|north/i.test(x.direction)?1:/clock|south/i.test(x.direction)?0:-1;
   if(d<0)return null;
   let i=N-1;while(i>=0&&KM[i]>k)i--;return{d,i:i<0?X:i};
 }
-const ALERT=/CLOS|ACCIDENT|COLLISION|CRASH|INCIDENT|QUEUE|CONGEST|OBSTRUCT|BROKEN|ANIMAL|DEBRIS|FIRE|SMOKE|FLOOD|SPILL|DELAY|SLOW|STOP|DIVERT|DIVERSION|ICE\b|SNOW|FOG|SPRAY|WIND|SKID|WORKS|WORKFORCE|POLICE|PEDESTRIAN|LANE|CAUTION|HAZARD|ONCOMING|LONG|REDUCE|JOIN|MERGE/i;
-const alert=x=>!(x.types||[]).some(t=>/campaign|travelTime/i.test(t))&&ALERT.test(x.lines.join(' '));
+// Real average speeds, worked out from the journey times on the gantry signs.
+// A sign at kilometre k saying "J10 18 MINS, J12 38 MINS" gives the time from the sign to J10, and from J10 to J12.
+const ROUND=188.3,LEN=KM.map((k,i)=>((KM[(i+1)%N]-k)%ROUND+ROUND)%ROUND);
+const mod=x=>((x%ROUND)+ROUND)%ROUND;
+function timings(x){
+  const m=/(\d{4})[A-Z]\d?\s*$/i.exec(x.id||'');if(!m||!x.at)return[];
+  const d=x.at.d,k=m[1]/10-400,text=x.lines.join(' '),out=[];
+  let from=k,sofar=0;
+  for(const q of text.matchAll(/\bJ(\d+[AB]?)\b(?:(?!\bJ\d)[^])*?(\d+)\s*MINS?\b/gi)){
+    const j=J.findIndex(y=>y[0]===q[1].toLowerCase());if(j<0)break;
+    const far=d?mod(from-KM[j]):mod(KM[j]-from),t=q[2]-sofar;
+    if(far>70||t<0)break;
+    if(far>=2&&t>0){ // which stretches this covers, and by how much
+      const a=d?KM[j]:from;
+      out.push({d,t,far,w:LEN.map((l,i)=>{const s=mod(KM[i]-a);let n=0;for(const o of[0,-ROUND])n+=Math.max(0,Math.min(far,s+o+l)-Math.max(0,s+o));return n})});
+    }
+    from=KM[j];sofar=+q[2];
+  }
+  return out;
+}
+function solve(obs){ // minutes per kilometre for each stretch that best fit all the signs
+  return[0,1].map(d=>{
+    const O=obs.filter(o=>o.d===d),p=Array(N).fill(.62),slow=6,fast=.53; // 6 to 70 mph
+    const seen=LEN.map((l,i)=>O.reduce((s,o)=>s+o.w[i],0)>=.5*l);
+    for(let n=0;n<150;n++){
+      const up=Array(N).fill(0),dn=Array(N).fill(0);
+      for(const o of O){const est=o.w.reduce((s,w,i)=>s+w*p[i],0),r=Math.min(1.5,Math.max(.67,o.t/est)),g=o.t/(o.t+3);
+        o.w.forEach((w,i)=>{up[i]+=w*g*r;dn[i]+=w*g})}
+      for(let i=0;i<N;i++)if(dn[i])p[i]=Math.min(slow,Math.max(fast,p[i]*Math.sqrt(up[i]/dn[i])));
+      const c=p.slice(); // short stretches lean on their neighbours, as times are only to the minute
+      for(let i=0;i<N;i++){const a=(i+N-1)%N,b=(i+1)%N,k=.12/(1+LEN[i]/3);if(seen[i])p[i]=c[i]*(1-k)+k*((seen[a]?c[a]:c[i])+(seen[b]?c[b]:c[i]))/2}
+    }
+    return p.map((q,i)=>seen[i]?37.28/q:0);
+  });
+}
+
+const ALERT=/CLOS|ACCIDENT|COLLISION|CRASH|INCIDENT|QUEUE|CONGEST|OBSTRUCT|BROKEN|ANIMAL|DEBRIS|FIRE|SMOKE|FLOOD|SPILL|DELAY|SLOW|STOP|DIVERT|DIVERSION|ICE\b|SNOW|FOG|SPRAY|WIND|SKID|WORKS|WORKFORCE|POLICE|PEDESTRIAN|LANE|CAUTION|HAZARD|ONCOMING|LONG DELAY|REDUCE|MERGE/i;
+const DATED=/\b(JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|JAN|FEB|MAR|APR|JUN|JUL|AUG|SEPT?|OCT|NOV|DEC)\b/;
+const alert=x=>!(x.types||[]).some(t=>/campaign|travelTime/i.test(t))&&ALERT.test(x.lines.join(' '))&&!DATED.test(x.lines.join(' '))&&!(Date.now()-Date.parse(x.set)>864e5);
+const rank=t=>/COLLISION|ACCIDENT|CRASH/.test(t)?0:/CLOS|INCIDENT|OBSTRUCT|BROKEN|FIRE|ONCOMING|PEDESTRIAN|ANIMAL|DEBRIS/.test(t)?1:/^CAUTION$/.test(t)?3:2;
 function sort(limits){
   V=[Array(N).fill(0),Array(N).fill(0)];D=[J.map(()=>[]),J.map(()=>[])];missed=0;
   for(const x of limits){const g=stretches(x);if(!g||!(x.mph>0)){missed++;continue}
@@ -131,6 +180,7 @@ function layout(){
   for(let i=0;i<N;i++)for(const d of[0,1])o+=`<polyline points="${line(nodes[i],end(i),d?-off:off)}" fill="none" stroke="var(--case)" stroke-width="${tw+3}"/>`;
   for(let i=0;i<N;i++)for(const d of[0,1])o+=`<polyline class="seg" points="${line(nodes[i],end(i),d?-off:off)}" fill="none" stroke-width="${tw}"/>`;
   o+=`<polyline id="selm" fill="none"/>`;
+  o+='<g id="band"></g>';
   J.forEach((j,i)=>{
     const p=P[Math.round(nodes[i]*S)],R=mot(j)?off*.62:off*.34,q=off+tw/2+(tiny?6:14),X0=p.x+p.nx*q,Y0=p.y+p.ny*q,side=Math.abs(p.nx)>.42,an=side?(p.nx>0?'start':'end'):'middle';
     o+=`<circle cx="${p.x}" cy="${p.y}" r="${R}" fill="var(--bg)" stroke="var(--case)" stroke-width="${tiny?2:3}"/>`;
@@ -153,8 +203,9 @@ function layout(){
       return`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${t.b?fs+1:14}" font-weight="${t.b?800:400}" ${t.s?'style="fill:var(--soft)"':''}>${t.t}</text>`}
   });
   if(big){o+=`<text x="${x1-off-tw-10}" y="${cy-22}" text-anchor="end" font-size="14" font-weight="600">Dartford Crossing</text>`}
-  o+=`<g id="cars"></g><g id="signs"></g>`;
+  o+=`<g id="wx"></g><g id="cars"></g><g id="signs"></g>`;
   for(let i=0;i<N;i++)o+=`<polyline class="hit" data-i="${i}" tabindex="0" role="button" points="${line(nodes[i],end(i),0)}"/>`;
+  o+='<g id="icons"></g>';
   sv.innerHTML=o;els=[...sv.querySelectorAll('.seg')];
   $('mid').style.width=(x1-x0-(tiny?36:120))*(big?.62:.94)+'px';
   segs={at,line,end,off,tw,tiny};
@@ -167,23 +218,23 @@ const nm=i=>i===X?'Dartford Crossing':`J${J[i][0]} to J${J[(i+1)%N][0]}`,way=d=>
 const esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
 const what=q=>{const adv=q.every(x=>x.rule==='advisory'),work=q.find(x=>x.type==='planned');const at=Math.max(0,...q.filter(x=>x.type!=='planned').map(x=>Date.parse(x.start)||0));return[q.some(x=>x.type!=='planned')&&(adv?'Advisory, on overhead signs':'On overhead signs')+(at?', set at '+clock(at):''),work&&`Roadworks: ${esc(work.note||'details not given')}`].filter(Boolean).join('. ')};
 function paint(){
-  els.forEach((e,k)=>e.style.stroke=col(V[k%2][k>>1]));
-  const say=v=>v?v+' mph limit':ready?'no temporary limit reported':'not known';
-  document.querySelectorAll('.hit').forEach((e,i)=>e.setAttribute('aria-label',`${nm(i)}: clockwise ${say(V[0][i])}, anticlockwise ${say(V[1][i])}`));
+  els.forEach((e,k)=>e.style.stroke=bySpeed?scol(SP[k%2][k>>1]):col(V[k%2][k>>1]));modes();
+  const say=v=>v?v+' mph limit':ready?'no temporary limit reported':'not known',run=v=>bySpeed?(v?`about ${near5(v)} mph, `:'no speed reading, '):'';
+  document.querySelectorAll('.hit').forEach((e,i)=>e.setAttribute('aria-label',`${nm(i)}: clockwise ${run(SP[0][i])}${say(V[0][i])}, anticlockwise ${run(SP[1][i])}${say(V[1][i])}`));
   const i=st.sel,{line,end,at,off,tw,tiny}=segs,sm=$('selm');
   sm.setAttribute('points',line(nodes[i],end(i),0));sm.setAttribute('stroke','var(--ink)');sm.setAttribute('stroke-width',4);
-  $('under').innerHTML=here(i);$('mid').innerHTML=`<h2>${nm(i)}</h2><div class="two">${[0,1].map(d=>`<div>${dial(V[d][i],d)}<span><strong>${way(d)}</strong><br>${V[d][i]?V[d][i]+' mph limit':ready?'No limit reported':'Not known'}</span></div>`).join('')}</div>`+here(i);
+  $('under').innerHTML=here(i);$('mid').innerHTML=`<h2>${nm(i)}${wxOn&&wat(i)?`<small>${wtext(wat(i))}</small>`:''}</h2><div class="two">${[0,1].map(d=>`<div>${bySpeed?dial(SP[d][i]?near5(SP[d][i]):'',d,scol(SP[d][i])):dial(V[d][i],d,col(V[d][i]))}<span><strong>${way(d)}</strong><br>${bySpeed?(SP[d][i]?`About ${near5(SP[d][i])} mph`:'No speed reading')+'<br>':''}${V[d][i]?V[d][i]+' mph limit':ready?'No limit reported':'Limit not known'}</span></div>`).join('')}</div>`+here(i);
   // round signs, one for each run of the same limit
   let g='';const R=tiny?9:13;
   for(const d of[0,1]){let k=0;while(k<N){if(!V[d][k]){k++;continue}let e=k;while(e+1<N&&V[d][e+1]===V[d][k])e++;
     const [x,y]=at((nodes[k]+end(e))/2,d?-off:off);
     g+=`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="#cf1027" stroke-width="${tiny?2.5:3.5}"/><text x="${x}" y="${y+(tiny?3.6:5)}" text-anchor="middle" font-size="${tiny?10:14}" font-weight="800" style="fill:#10192b">${V[d][k]}</text>`;k=e+1}}
   // a small sign beside each stretch with a warning message, and a triangle for an incident
-  const w=tiny?12:17,h=tiny?10:13,out=off+tw/2+h/2+(tiny?1:2);
-  for(const d of[0,1])for(let i=0;i<N;i++){const f=nodes[i]+(end(i)-nodes[i])*.82;
-    if(signs&&signs.some(x=>x.at&&x.at.d===d&&x.at.i===i&&alert(x))){const[x,y]=at(f,d?-out:out);g+=`<g pointer-events="none"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2" fill="#101214"/><path d="M${x-w*.3} ${y-h*.17}h${w*.6}M${x-w*.3} ${y+h*.17}h${w*.6}" stroke="#ffb81c" stroke-width="${tiny?1.6:2.2}"/></g>`}
-    if(incs&&incs.some(x=>x.g&&x.g.d===d&&x.g.s.includes(i))){const[x,y]=at(nodes[i]+(end(i)-nodes[i])*.2,d?-off:off),q=tiny?6:9;g+=`<g pointer-events="none"><path d="M${x} ${y-q}L${x+q} ${y+q*.8}H${x-q}Z" fill="#fff" stroke="#cf1027" stroke-width="${tiny?2:3}" stroke-linejoin="round"/></g>`}}
-  $('signs').innerHTML=g;
+  let k2='';const w=tiny?12:17,h=tiny?10:13,tap=tiny?28:34,ic=(i,d,x,y,t,art)=>`<g class="ico" data-i="${i}" data-d="${d}" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${t}, ${leg(i,d)}, ${way(d).toLowerCase()}"><rect x="${x-tap/2}" y="${y-tap/2}" width="${tap}" height="${tap}" fill="transparent"/>${art}</g>`;const out=off+tw/2+h/2+(tiny?1:2);
+  for(const d of[0,1])for(let i=0;i<N;i++){const f=nodes[i]+(end(i)-nodes[i])*(V[d][i]?.8:.5);
+    if(signs&&signs.some(x=>x.at&&x.at.d===d&&x.at.i===i&&alert(x))){const[x,y]=at(f,d?-out:out);k2+=ic(i,d,x,y,'Read the sign message',`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2" fill="#101214"/><path d="M${x-w*.3} ${y-h*.17}h${w*.6}M${x-w*.3} ${y+h*.17}h${w*.6}" stroke="#ffb81c" stroke-width="${tiny?1.6:2.2}"/>`)}
+    if(incs&&incs.some(x=>x.g&&x.g.d===d&&x.g.s.includes(i))){const[x,y]=at(nodes[i]+(end(i)-nodes[i])*.2,d?-off:off),q=tiny?6:9;k2+=ic(i,d,x,y,'Read about the incident',`<path d="M${x} ${y-q}L${x+q} ${y+q*.8}H${x-q}Z" fill="#fff" stroke="#cf1027" stroke-width="${tiny?2:3}" stroke-linejoin="round"/>`)}}
+  $('signs').innerHTML=g;$('icons').innerHTML=k2;if(pop)show();drawWx();
   const rows=[0,1].flatMap(d=>V[d].map((v,i)=>({v,i,d}))).filter(o=>o.v).sort((a,b)=>a.v-b.v||a.d-b.d||a.i-b.i);
   $('list').innerHTML=rows.map(o=>`<button class="row" data-i="${o.i}"><span>${o.d&&o.i!==X?`J${J[o.i+1][0]} to J${J[o.i][0]}`:nm(o.i)}<small>${way(o.d)}. ${what(D[o.d][o.i])}</small></span><b><i class="sw" style="background:${col(o.v)}"></i>${o.v} mph</b></button>`).join('')||`<p>${ready?'No temporary limits are being reported.':'Nothing to show yet.'}</p>`;
 }
@@ -199,38 +250,115 @@ const now=[1,1];
 let last=0;
 function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;
   if(st.move&&nodes.length){for(const d of[0,1]){
-    const want=pace(V[d][under(cars[d])]);
+    const u=under(cars[d]),want=bySpeed?(SP[d][u]?Math.max(.08,Math.min(1,(SP[d][u]/65)**1.4)):.6):pace(V[d][u]);
     now[d]+=(want-now[d])*Math.min(1,dt*3); // brake and pull away smoothly
     cars[d]=((cars[d]+(d?-1:1)*now[d]*dt/40)%1+1)%1}
     place()}
   requestAnimationFrame(tick)}
 // a circular arrow in the colour of the limit, with the limit inside it
-function dial(v,d){
-  const pt=(a,q)=>`${(50+q*Math.sin(a*Math.PI/180)).toFixed(1)} ${(50-q*Math.cos(a*Math.PI/180)).toFixed(1)}`,c=col(v);
+function dial(v,d,c){
+  const pt=(a,q)=>`${(50+q*Math.sin(a*Math.PI/180)).toFixed(1)} ${(50-q*Math.cos(a*Math.PI/180)).toFixed(1)}`;
   return`<svg class="dial" viewBox="0 0 100 100" aria-hidden="true"><g ${d?'transform="translate(100 0) scale(-1 1)"':''}><path d="M${pt(18,38)}A38 38 0 1 1 ${pt(302,38)}" fill="none" stroke="${c}" stroke-width="11"/><path d="M${pt(300,54)}L${pt(334,38)}L${pt(300,22)}Z" fill="${c}"/></g>${v?`<text x="50" y="62" text-anchor="middle" font-size="35" font-weight="800">${v}</text>`:''}</svg>`}
 const leg=(i,d)=>i===X?'Dartford Crossing':d?`J${J[i+1][0]} to J${J[i][0]}`:nm(i);
 const board=(x,small)=>`<div class="board">${x.lines.map(esc).join('<br>')}${small?`<small>${small}</small>`:''}</div>`;
 function here(i){ // boards for the chosen stretch, warnings first
   if(!signs)return'';
-  const seen=new Set(),got=signs.filter(x=>x.at&&x.at.i===i).sort((a,b)=>alert(b)-alert(a)).filter(x=>{const k=x.at.d+x.lines.join();return!seen.has(k)&&seen.add(k)});
-  return got.slice(0,3).map(x=>board(x,way(x.at.d))).join('');
+  const seen=new Set(),got=signs.filter(x=>x.at&&x.at.i===i).sort((a,b)=>alert(b)-alert(a)||rank(a.lines.join(' '))-rank(b.lines.join(' '))).filter(x=>{const k=x.at.d+x.lines.join();return!seen.has(k)&&seen.add(k)});
+  return got.length?`<div class="boards">${got.slice(0,3).map(x=>board(x,way(x.at.d))).join('')}</div>`:'';
 }
-function groups(items){ // the same message on several signs becomes one entry
+// Weather: 21 points round the ring as [km, latitude, longitude], from Open-Meteo, only when switched on
+const WP=[[5.9,51.451,.239],[11.3,51.409,.215],[16,51.374,.177],[31.5,51.276,.073],[40.9,51.258,-.054],[48.3,51.268,-.156],[54.6,51.265,-.241],[64.2,51.316,-.342],[70.4,51.312,-.426],[79.4,51.368,-.505],[90.3,51.456,-.519],[96.8,51.511,-.502],[109.1,51.626,-.523],[119.9,51.71,-.431],[131.6,51.706,-.253],[139,51.688,-.161],[148.3,51.682,-.033],[158,51.687,.102],[170.5,51.621,.244],[180.7,51.539,.282],[186.2,51.491,.268]];
+const HAZ={ice:['Ice possible','#19a7c9'],snow:['Snow','#7b8cf0'],fog:['Fog','#7d8794'],heavy:['Heavy rain','#1746c7'],wind:['Strong wind','#8b45d6'],rain:['Rain','#3f8ff2']};
+const ART={ice:'M0-5V5M-4.3-2.5L4.3 2.5M-4.3 2.5L4.3-2.5',snow:'M0-5V5M-4.3-2.5L4.3 2.5M-4.3 2.5L4.3-2.5',fog:'M-4.5-3H4.5M-4.5 0H4.5M-4.5 3H4.5',heavy:'M-3-4L-4.5 3M.8-4L-.7 3M4.6-4L3.1 3',rain:'M-1-4L-2.5 2M3-2L1.5 4',wind:'M-5-2H2A2 2 0 1 0 .5-4.5M-5 1.5H3.5A2 2 0 1 1 2 4.5'};
+let wx=null,wxOn=false,wxAt=0;
+const mid=i=>i===X?1:(KM[i]+KM[i+1])/2;
+const wat=i=>{if(!wx)return null;const k=i===X?186.2:mid(i);let b=0;WP.forEach((p,n)=>{if(Math.abs(p[0]-k)<Math.abs(WP[b][0]-k))b=n});return wx[b]};
+function hazards(c){
+  if(!c)return[];const w=c.weather_code,h=[];
+  if([56,57,66,67].includes(w)||c.temperature_2m<=1||c.soil_temperature_0cm<=0)h.push('ice');
+  if((w>=71&&w<=77)||w===85||w===86||c.snowfall>0)h.push('snow');
+  if(w===45||w===48||(c.visibility!=null&&c.visibility<1000))h.push('fog');
+  if([65,67,82].includes(w)||w>=95||c.precipitation>=1)h.push('heavy');
+  if(c.wind_gusts_10m>=45)h.push('wind');
+  if(!h.includes('heavy')&&!h.includes('snow')&&(c.precipitation>0||(w>=51&&w<=67)||(w>=80&&w<=82)))h.push('rain');
+  return h;
+}
+const wtext=c=>{const h=hazards(c),v=c.visibility;return`${Math.round(c.temperature_2m)}\u00b0C, ${h.length?h.map(k=>HAZ[k][0].toLowerCase()).join(', '):'dry'}${v!=null&&v<5000?`, visibility ${v<1000?Math.round(v/50)*50+' m':(v/1609).toFixed(1)+' miles'}`:''}, gusts ${Math.round(c.wind_gusts_10m)} mph`};
+function runs(){ // neighbouring stretches with the same weather
+  const a=J.map((_,i)=>hazards(wat(i))),out=[];
+  a.forEach((h,i)=>{const p=out[out.length-1];if(p&&p.h.join()===h.join())p.b=i;else out.push({h,a:i,b:i})});return out;
+}
+const TEXT=`The colours show speed limits on the overhead signs and at roadworks, not how fast traffic is moving. A series of 40MPH often means a queue. Green means no temporary limit has been reported, which does not always mean the road is clear. The feed can run well behind, so always follow the signs on the road.`;
+function modes(){
+  $('mode').setAttribute('aria-pressed',bySpeed);
+  $('about').textContent=bySpeed?`The colours show average traffic speeds, worked out from the journey times on ${timed||'the'} gantry signs. They are estimates over several miles, so a short queue may not show. Grey means no reading. The round signs are speed limits. Always follow the signs on the road.`:TEXT;
+  document.querySelectorAll('.ks').forEach(e=>e.hidden=!bySpeed);document.querySelectorAll('.kl').forEach(e=>e.hidden=bySpeed);
+  $('slowbox').hidden=!bySpeed;if(!bySpeed)return;
+  const q=[];for(const d of[0,1]){let p=null;for(let i=0;i<N;i++){const v=SP[d][i]?near5(SP[d][i]):0;if(v&&v<=35){if(p&&p.b===i-1&&p.v===v)p.b=i;else q.push(p={d,v,a:i,b:i})}}}
+  q.sort((a,b)=>a.v-b.v);
+  $('slow').innerHTML=q.map(o=>`<button class="row" data-i="${o.a}"><span>${o.a===X?'Dartford Crossing':o.d?`J${J[(o.b+1)%N][0]} to J${J[o.a][0]}`:`J${J[o.a][0]} to J${J[(o.b+1)%N][0]}`}<small>${way(o.d)}</small></span><b><i class="sw" style="background:${scol(o.v)}"></i>about ${o.v} mph</b></button>`).join('')||`<p class="gone">${timed?'No slow stretches showing.':'No journey times are available just now.'}</p>`;
+}
+function drawWx(){
+  $('wxbox').hidden=!wxOn;$('wet').setAttribute('aria-pressed',wxOn);
+  document.querySelectorAll('.wk').forEach(e=>e.hidden=!wxOn);
+  if(!wxOn||!wx){$('band').innerHTML=$('wx').innerHTML='';return}
+  const{at,line,end,off,tw,tiny}=segs,R=runs().filter(q=>q.h.length);let b='',k='';
+  for(const q of R){const c=HAZ[q.h[0]][1];
+    for(let i=q.a;i<=q.b;i++)b+=`<polyline points="${line(nodes[i],end(i),0)}" fill="none" stroke="${c}" stroke-width="${off*2-tw-(tiny?4:7)}"/>`;
+    const step=tiny?4:3; // repeat the symbol along a long run
+    for(let i=q.a;i<=q.b;i+=step){const h=q.h[Math.floor((i-q.a)/step)%q.h.length],[x,y]=at((nodes[i]+end(i))/2,0);
+      k+=`<g transform="translate(${x} ${y}) scale(${tiny?.85:1.15})" pointer-events="none"><circle r="7.5" fill="${HAZ[h][1]}" stroke="#fff" stroke-width="1.3"/><path d="${ART[h]}" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></g>`}}
+  $('band').innerHTML=b;$('wx').innerHTML=k;
+  const T=wx.map(c=>c.temperature_2m),lo=Math.round(Math.min(...T)),hi=Math.round(Math.max(...T));
+  $('wxnote').textContent=`${lo===hi?lo:lo+' to '+hi}\u00b0C round the ring${R.length?'':', with no rain, ice, snow, fog or strong wind'}. This is a computer estimate for ${clock(wxAt)}, not readings from the road. "Ice possible" means it is cold enough for ice to form.`;
+  $('wxlist').innerHTML=R.map(q=>`<button class="row" data-i="${q.a}"><span>${q.a===0&&q.b===X?'All round the M25':q.a===X?'Dartford Crossing':q.b===X?`J${J[q.a][0]} to J1a`:`J${J[q.a][0]} to J${J[q.b+1][0]}`}<small>${q.h.map(h=>HAZ[h][0]).join(', ')}</small></span><i class="sw" style="background:${HAZ[q.h[0]][1]}"></i></button>`).join('');
+}
+async function loadWx(){
+  if(wx&&Date.now()-loadWx.t<9e5)return;
+  try{
+    const u='https://api.open-meteo.com/v1/forecast?latitude='+WP.map(p=>p[1])+'&longitude='+WP.map(p=>p[2])+'&current=temperature_2m,precipitation,snowfall,weather_code,visibility,wind_gusts_10m,soil_temperature_0cm&wind_speed_unit=mph&timeformat=unixtime';
+    const r=await fetch(u),j=await r.json();if(!r.ok||!Array.isArray(j))throw new Error(j.reason||r.status);
+    wx=j.map(q=>q.current);wxAt=wx[0].time*1000;loadWx.t=Date.now();
+  }catch(e){if(!wx||Date.now()-loadWx.t>36e5){wx=null;$('wxnote').textContent='The weather is not available just now.';$('wxlist').innerHTML=''}}
+  paint();
+}
+// the pop-up that opens beside an icon
+let pop=null;
+function show(){
+  const{i,d,x,y}=pop,el=$('pop'),seen=new Set();
+  const m=(signs||[]).filter(q=>q.at&&q.at.i===i&&q.at.d===d&&alert(q)).sort((a,b)=>rank(a.lines.join(' '))-rank(b.lines.join(' '))).filter(q=>{const k=q.lines.join();return!seen.has(k)&&seen.add(k)});
+  const n=(incs||[]).filter(q=>q.g&&q.g.d===d&&q.g.s.includes(i));
+  if(!m.length&&!n.length)return shut();
+  el.innerHTML=`<button id="shut" aria-label="Close">&times;</button><h3>${leg(i,d)}<small>${way(d)}</small></h3>`+m.map(q=>board(q,q.set?'Set '+whenSet(q.set):'')).join('')+n.map(q=>`<p><b>Incident:</b> ${esc(plain(q.note||q.cause)||'no details given')}${q.start?', reported '+whenSet(q.start):''}</p>`).join('');
+  el.hidden=false;
+  const W=$('map').clientWidth,sv=$('svg'),w=el.offsetWidth,h=el.offsetHeight,sr=sv.getBoundingClientRect(),Y=y+sr.top-$('map').getBoundingClientRect().top,up=y>sr.height/2;
+  el.style.left=Math.max(0,Math.min(W-w,x-w/2))+'px';el.style.top=(up?Y-h-14:Y+14)+'px';
+}
+function shut(){pop=null;$('pop').hidden=true}
+function groups(items){ // the same message on neighbouring stretches becomes one entry
   const g=new Map();for(const x of items){const k=x.at.d+'|'+x.lines.join('|');if(!g.has(k))g.set(k,[]);g.get(k).push(x)}
-  return[...g.values()].sort((a,b)=>b.length-a.length);
+  const out=[];
+  for(const q of g.values()){q.sort((a,b)=>a.at.i-b.at.i);let run=[q[0]];
+    for(const x of q.slice(1)){if(x.at.i-run[run.length-1].at.i>1){out.push(run);run=[]}run.push(x)}
+    out.push(run)}
+  return out.sort((a,b)=>rank(a[0].lines.join(' '))-rank(b[0].lines.join(' '))||b.length-a.length);
 }
+const whenSet=t=>{const D={timeZone:'Europe/London'};return new Date(t).toLocaleDateString('en-GB',D)===new Date().toLocaleDateString('en-GB',D)?'at '+clock(t):'on '+new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'long',...D})};
+const plain=t=>{t=String(t||'').replace(/([a-z])([A-Z])/g,(m,a,b)=>a+' '+b.toLowerCase());return t.charAt(0).toUpperCase()+t.slice(1)};
 function lists(){
   const none=t=>`<p class="gone">${t}</p>`,row=q=>{
-    const d=q[0].at.d,ii=q.map(x=>x.at.i).sort((a,b)=>a-b),a=ii[0],b=ii[ii.length-1],n=q.length;
-    const where=a===b?leg(a,d):b-a>N/2?'several places':d?`J${J[(b+1)%N][0]} to J${J[a][0]}`:`J${J[a][0]} to J${J[(b+1)%N][0]}`;
+    const d=q[0].at.d,ii=q.map(x=>x.at.i).sort((a,b)=>a-b),a=ii[0],b=ii[ii.length-1],n=new Set(q.map(x=>x.id)).size;
+    const where=a===b?leg(a,d):d?`J${J[(b+1)%N][0]} to J${J[a][0]}`:`J${J[a][0]} to J${J[(b+1)%N][0]}`;
     const t=Math.max(...q.map(x=>Date.parse(x.set)||0));
-    return`<button class="row" data-i="${a}"><span>${board(q[0])}<small>${way(d)}, ${where}. ${n>1?n+' signs. ':''}${t?'Set at '+clock(t)+'.':''}</small></span></button>`};
+    return`<button class="row" data-i="${a}"><span>${board({lines:[q[0].lines.join(' ')]})}<small style="margin-top:3px">${way(d)}, ${where}. ${n>1?n+' signs. ':''}${t?'Set '+whenSet(t)+'.':''}</small></span></button>`};
   if(!signs)$('msgs').innerHTML=none('Sign messages are not available just now.');
   else{const on=signs.filter(x=>x.at),A=groups(on.filter(alert)),B=groups(on.filter(x=>!alert(x)));
     $('msgs').innerHTML=A.map(row).join('')||none('No warning messages are being reported.');$('more').hidden=!B.length;$('others').innerHTML=B.map(row).join('')}
   if(!incs)$('incs').innerHTML=none('Incidents are not available just now.');
-  else $('incs').innerHTML=incs.map(x=>`<button class="row" data-i="${x.g?x.g.s[0]:st.sel}"><span>${esc(x.note||x.cause||'Incident')}<small>${x.g?way(x.g.d)+', '+leg(x.g.s[0],x.g.d)+'. ':''}${x.start?'Reported at '+clock(x.start)+'.':''}</small></span></button>`).join('')||none('None are being reported.');
+  else $('incs').innerHTML=incs.map(x=>`<button class="row" data-i="${x.g?x.g.s[0]:st.sel}"><span>${esc(plain(x.note||x.cause)||'Incident')}<small>${x.g?way(x.g.d)+', '+leg(x.g.s[0],x.g.d)+'. ':''}${x.start?'Reported '+whenSet(x.start)+'.':''}</small></span></button>`).join('')||none('None are being reported.');
 }
+// the same closure is often listed several times: keep the earliest for each message and place
+function one(a){const m=new Map();for(const x of a.sort((p,q)=>Date.parse(p.start)-Date.parse(q.start))){const k=[x.note,x.g&&x.g.d,x.g?x.g.s:x.id].join('|');if(!m.has(k))m.set(k,x)}return[...m.values()]}
 async function get(p){const r=await fetch(HOME+p),j=await r.json();if(!r.ok||j.error)throw new Error(j.error||r.status);return j}
 const clock=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/London'});
 let busy=false;
@@ -239,8 +367,9 @@ async function load(){
   try{
     const [j,a,b]=await Promise.all([get('/limits'),get('/signs').catch(()=>null),get('/incidents').catch(()=>null)]);
     if(!Array.isArray(j.limits))throw new Error('no limits');
-    signs=a&&a.signs?a.signs.map(x=>({...x,at:spot(x)})):null;
-    incs=b&&b.incidents?b.incidents.map(x=>({...x,g:x.places.map(p=>stretches(p)).find(Boolean)||null})):null;
+    signs=a&&a.signs?a.signs.map(x=>({...x,lines:x.lines.map(l=>String(l).toUpperCase()),at:spot(x)})).filter(x=>!/UNDER TEST/.test(x.lines.join(' '))):null;
+    incs=b&&b.incidents?one(b.incidents.map(x=>({...x,g:x.places.map(p=>stretches(p)).find(Boolean)||null}))):null;
+    const times=(signs||[]).filter(x=>!(Date.now()-Date.parse(x.set)>72e5)).map(timings);timed=times.filter(t=>t.length).length;SP=solve(times.flat());
     lists();
     ready=true;sort(j.limits);
     const newest=Math.max(0,...j.limits.filter(x=>x.type==='unplanned').map(x=>Date.parse(x.start)||0)),n=V.flat().filter(Boolean).length;
@@ -252,13 +381,17 @@ async function load(){
   busy=false;
 }
 function start(){
-  const pick=e=>{const b=e.target.closest('[data-i]');if(b){st.sel=+b.dataset.i;paint()}};
-  $('svg').onclick=pick;for(const k of['list','msgs','others','incs'])$(k).onclick=pick;$('svg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
-  $('again').onclick=load;
+  const pick=e=>{const b=e.target.closest('[data-i]');if(!b)return shut();const q=b.dataset;
+    pop=q.d===undefined?null:{i:+q.i,d:+q.d,x:+q.x,y:+q.y};st.sel=+q.i;paint();if(pop)$('shut').focus({preventScroll:true});else shut()};
+  $('pop').onclick=e=>{if(e.target.id==='shut')shut()};addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+  $('svg').onclick=pick;for(const k of['slow','list','msgs','others','incs','wxlist'])$(k).onclick=pick;$('svg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
+  $('mode').onclick=()=>{bySpeed=!bySpeed;paint()};
+  $('again').onclick=()=>{load();if(wxOn)loadWx()};
+  $('wet').onclick=()=>{wxOn=!wxOn;if(wxOn&&!wx)$('wxnote').textContent='Fetching the weather...';paint();if(wxOn)loadWx()};
   const mv=$('move'),lab=()=>mv.setAttribute('aria-pressed',st.move);lab();mv.onclick=()=>{st.move=!st.move;lab()};requestAnimationFrame(tick);
-  $('key').innerHTML='<span>Outer ring clockwise, inner ring anticlockwise. The cars show direction and slow down where the limit is lower. They are not real traffic.</span>'+bands.map(b=>`<span><i class="sw" style="background:var(--${b[1]})"></i>${b[2]} mph</span>`).join('')+'<span><i class="sw" style="background:var(--s0)"></i>No limit reported</span><span><svg width="18" height="14" style="width:18px" aria-hidden="true"><rect width="18" height="14" rx="2" fill="#101214"/><path d="M4 5h10M4 9h10" stroke="#ffb81c" stroke-width="2"/></svg>Warning message</span><span><svg width="18" height="16" style="width:18px" aria-hidden="true"><path d="M9 2L16 14H2Z" fill="#fff" stroke="#cf1027" stroke-width="2.5" stroke-linejoin="round"/></svg>Incident</span>';
-  sort([]);let w=0;const ro=new ResizeObserver(()=>{const c=$('svg').clientWidth;if(c&&c!==w){w=c;layout()}});ro.observe($('map'));
-  load();setInterval(()=>{if(!document.hidden)load()},120000);
+  $('key').innerHTML='<span>Outer ring clockwise, inner ring anticlockwise. The cars show direction and slow down where the traffic or limit is slower. They are not real vehicles.</span>'+SB.map(b=>`<span class="ks"><i class="sw" style="background:var(--${b[1]})"></i>${b[2]}</span>`).join('')+'<span class="ks"><i class="sw" style="background:var(--none)"></i>No reading</span>'+bands.map(b=>`<span class="kl"><i class="sw" style="background:var(--${b[1]})"></i>${b[2]} mph</span>`).join('')+'<span class="kl"><i class="sw" style="background:var(--s0)"></i>No limit reported</span><span><svg width="18" height="14" style="width:18px" aria-hidden="true"><rect width="18" height="14" rx="2" fill="#101214"/><path d="M4 5h10M4 9h10" stroke="#ffb81c" stroke-width="2"/></svg>Warning message</span><span><svg width="18" height="16" style="width:18px" aria-hidden="true"><path d="M9 2L16 14H2Z" fill="#fff" stroke="#cf1027" stroke-width="2.5" stroke-linejoin="round"/></svg>Incident</span>'+Object.values(HAZ).map(h=>`<span class="wk" hidden><i class="sw" style="background:${h[1]}"></i>${h[0]}</span>`).join('');
+  sort([]);let w=0;const ro=new ResizeObserver(()=>{const c=$('svg').clientWidth;if(c&&c!==w){w=c;shut();layout()}});ro.observe($('map'));
+  load();setInterval(()=>{if(!document.hidden){load();if(wxOn)loadWx()}},120000);
 }
 start();
 }</script></body></html>
