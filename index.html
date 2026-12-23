@@ -1,8 +1,17 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>M25 live traffic speeds</title>
-<meta name="description" content="A tube-map style ring of the M25 showing the speed limits, overhead sign messages and incidents reported in each direction.">
+<title>M25 live traffic: speeds, limits and gantry signs</title>
+<meta name="description" content="Live M25 traffic on one simple ring map: average speeds between junctions in both directions, speed limits, gantry sign messages, incidents and weather. Free to use.">
+<link rel="canonical" href="https://m25.trent-park.org/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="M25 live">
+<meta property="og:title" content="M25 live traffic: speeds, limits and gantry signs"><meta property="og:description" content="Live M25 traffic on one simple ring map: average speeds between junctions in both directions, speed limits, gantry sign messages, incidents and weather. Free to use.">
+<meta property="og:url" content="https://m25.trent-park.org/"><meta property="og:image" content="https://m25.trent-park.org/share.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"M25 live","url":"https://m25.trent-park.org/","description":"Live M25 traffic on one simple ring map: average speeds between junctions in both directions, speed limits, gantry sign messages, incidents and weather. Free to use."}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1420);--ink:light-dark(#10192b,#eef3fb);--soft:light-dark(#4d5a70,#a9b7cc);--blue:light-dark(#0b4da2,#0d3f82);--badge:light-dark(#0b4da2,#2c6fce);--line:light-dark(#d5dce7,#2b384c);--river:light-dark(#cfe6f7,#16324a);--case:light-dark(#10192b,#000);
@@ -32,14 +41,14 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff;display:bloc
 .note{flex-basis:100%;font-size:15px}#stat{flex:1 1 300px;font-size:17px;font-weight:600}
 </style>
 <header><div class="in"><h1>M25 live</h1>
-<p class="note" id="stat" role="status">Fetching the latest limits...</p><div class="b"><button id="again">Refresh</button> <button id="mode" aria-pressed="true">Real speeds</button> <button id="move" aria-pressed="true">Moving cars</button> <button id="wet" aria-pressed="false">Weather</button>
+<p class="note" id="stat" role="status">Fetching the latest traffic...</p><div class="b"><button id="again">Refresh</button> <button id="mode" aria-pressed="true">Real speeds</button> <button id="move" aria-pressed="true">Moving cars</button> <button id="wet" aria-pressed="false">Weather</button>
 <a class="fb" href="https://forms.gle/BzYX2rx3Sgv4gb5V9" target="_blank" rel="noopener" title="Spotted a problem or got an idea? Tell us here.">Send feedback</a>
 <a class="ko" href="https://ko-fi.com/O3K529OQJO" target="_blank" rel="noopener" title="M25 live is free to use. If it helps you, a coffee keeps it going."><img height="36" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com"></a></div>
 <p class="note" id="about"></p></div></header>
 <style>
-.boards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}.boards .board{margin:0!important}#mid .boards{margin-top:14px;flex-wrap:nowrap}@media(max-width:899px){#mid .boards{display:none}}@media(min-width:900px){#under{display:none}}#under{padding:0 0 22px}
+.boards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}.boards .board{margin:0!important}#mid .boards{margin-top:12px;gap:6px}#mid .board{font-size:14px;padding:6px 10px 5px;white-space:nowrap}@media(max-width:899px){#mid .boards{display:none}}@media(min-width:900px){#under{display:none}}#under{padding:0 0 22px}
 .board{background:#101214;color:#ffb81c;border-radius:6px;padding:9px 14px 7px;font-size:15px;font-weight:600;line-height:1.35;text-align:center;width:fit-content;max-width:100%;margin:0 auto}.board small{display:block;color:#d3d8de;font-size:13px;font-weight:400}
-.low h2{margin-top:30px}.low h2:first-child{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 56px;margin-top:8px}.grid .board{margin:0;text-align:left}.gone{padding:10px 0}details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
+.say{max-width:70ch;margin-top:8px}.low h2{margin-top:30px}.low h2:first-child{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0 56px;margin-top:8px}.grid .board{margin:0;text-align:left}.gone{padding:10px 0}details{margin-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:10px}
 .ico{cursor:pointer;outline:none}.ico:hover>:nth-child(2),.ico:focus-visible>:nth-child(2){stroke:#f0a500;stroke-width:3}
 #pop{position:absolute;z-index:5;width:max-content;max-width:min(300px,100%);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 14px 14px;box-shadow:0 8px 24px #0005}#pop[hidden]{display:none}#pop h3{margin:0 44px 10px 0;font-size:18px;line-height:1.2}#pop small{display:block;font-weight:400;font-size:14px}#pop .board{width:auto;font-size:18px}#pop .board+.board,#pop p{margin-top:8px}#pop p{font-size:15px}
 #shut{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer}
@@ -71,7 +80,8 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Messages on the overhead signs</h2><div id="msgs" class="grid"><p>Fetching...</p></div><details id="more" hidden><summary>Other messages, such as journey times and campaigns</summary><div id="others" class="grid"></div></details>
 <div id="wxbox" hidden><h2>Weather round the M25</h2><p id="wxnote" class="gone"></p><div id="wxlist" class="grid"></div></div>
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
-<h2>Latest limits reported</h2><div id="list"></div></div></div>
+<h2>Latest limits reported</h2><div id="list"></div>
+<h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
 <footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
@@ -153,7 +163,7 @@ function solve(obs){ // minutes per kilometre for each stretch that best fit all
 const ALERT=/CLOS|ACCIDENT|COLLISION|CRASH|INCIDENT|QUEUE|CONGEST|OBSTRUCT|BROKEN|ANIMAL|DEBRIS|FIRE|SMOKE|FLOOD|SPILL|DELAY|SLOW|STOP|DIVERT|DIVERSION|ICE\b|SNOW|FOG|SPRAY|WIND|SKID|WORKS|WORKFORCE|POLICE|PEDESTRIAN|LANE|CAUTION|HAZARD|ONCOMING|LONG DELAY|REDUCE|MERGE/i;
 const DATED=/\b(JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|JAN|FEB|MAR|APR|JUN|JUL|AUG|SEPT?|OCT|NOV|DEC)\b/;
 const alert=x=>!(x.types||[]).some(t=>/campaign|travelTime/i.test(t))&&ALERT.test(x.lines.join(' '))&&!DATED.test(x.lines.join(' '))&&!(Date.now()-Date.parse(x.set)>864e5);
-const rank=t=>/COLLISION|ACCIDENT|CRASH/.test(t)?0:/CLOS|INCIDENT|OBSTRUCT|BROKEN|FIRE|ONCOMING|PEDESTRIAN|ANIMAL|DEBRIS/.test(t)?1:/^CAUTION$/.test(t)?3:2;
+const rank=t=>/\bM\d+ (J|DELAYS)/.test(t)?2.5:/COLLISION|ACCIDENT|CRASH/.test(t)?0:/CLOS|INCIDENT|OBSTRUCT|BROKEN|FIRE|ONCOMING|PEDESTRIAN|ANIMAL|DEBRIS/.test(t)?1:/^CAUTION$/.test(t)?3:2;
 function sort(limits){
   V=[Array(N).fill(0),Array(N).fill(0)];D=[J.map(()=>[]),J.map(()=>[])];missed=0;
   for(const x of limits){const g=stretches(x);if(!g||!(x.mph>0)){missed++;continue}
@@ -194,7 +204,7 @@ function layout(){
         o+=dir>0?lab(T[0],X0,y,an)+lab(T[1],X0+nw,y,an):lab(T[1],X0,y,an)+lab(T[0],X0-bw(j[1])-2,y,an);
         if(big)o+=`<text x="${X0}" y="${y+17}" font-size="14" text-anchor="${an}" style="fill:var(--soft)">${j[2]}</text>`}
     }else{
-      const rows=tiny&&p.ny<0?[...T].reverse():[...T];if(big)j[2].split(' ').forEach(t=>rows.push({t,s:1}));
+      const rows=tiny&&p.ny<0?[...T].reverse():[...T];if(big){if(p.ny>0&&i%2)rows.push({t:'',s:1});j[2].split(' ').forEach(t=>rows.push({t,s:1}))}
       const lh=tiny?17:18,up=p.ny<0,y=up?Y0-(rows.length-1)*lh-3:Y0+13;
       rows.forEach((t,n)=>o+=lab(t,X0,y+n*lh,an));
     }
@@ -208,7 +218,7 @@ function layout(){
   o+='<g id="icons"></g>';
   sv.innerHTML=o;els=[...sv.querySelectorAll('.seg')];
   $('mid').style.width=(x1-x0-(tiny?36:120))*(big?.62:.94)+'px';
-  segs={at,line,end,off,tw,tiny};
+  segs={at,line,end,off,tw,tiny,top:y0+off+tw/2};
   // small cars seen from above, pointing right; place() turns them to follow the road
   const z=tiny?.9:1.3;
   $('cars').innerHTML=[0,1].map(d=>`<g><g transform="scale(${z})"><rect x="-13" y="-7.5" width="26" height="15" rx="5" fill="${d?'#ffd21f':'#4db5ff'}" stroke="#10192b" stroke-width="2"/><path d="M3 -5Q7 0 3 5L7.5 5.5Q10 0 7.5 -5.5Z" fill="#10192b"/><path d="M-6 -4.8Q-8 0 -6 4.8L-9 5Q-10.5 0 -9 -5Z" fill="#10192b"/><path d="M12 -5v2.5M12 3v2.5" stroke="#fff" stroke-width="2.5"/></g></g>`).join('');place();
@@ -234,7 +244,7 @@ function paint(){
   for(const d of[0,1])for(let i=0;i<N;i++){const f=nodes[i]+(end(i)-nodes[i])*(V[d][i]?.8:.5);
     if(signs&&signs.some(x=>x.at&&x.at.d===d&&x.at.i===i&&alert(x))){const[x,y]=at(f,d?-out:out);k2+=ic(i,d,x,y,'Read the sign message',`<rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2" fill="#101214"/><path d="M${x-w*.3} ${y-h*.17}h${w*.6}M${x-w*.3} ${y+h*.17}h${w*.6}" stroke="#ffb81c" stroke-width="${tiny?1.6:2.2}"/>`)}
     if(incs&&incs.some(x=>x.g&&x.g.d===d&&x.g.s.includes(i))){const[x,y]=at(nodes[i]+(end(i)-nodes[i])*.2,d?-off:off),q=tiny?6:9;k2+=ic(i,d,x,y,'Read about the incident',`<path d="M${x} ${y-q}L${x+q} ${y+q*.8}H${x-q}Z" fill="#fff" stroke="#cf1027" stroke-width="${tiny?2:3}" stroke-linejoin="round"/>`)}}
-  $('signs').innerHTML=g;$('icons').innerHTML=k2;if(pop)show();drawWx();
+  $('signs').innerHTML=g;$('icons').innerHTML=k2;if(pop)show();drawWx();fit();
   const rows=[0,1].flatMap(d=>V[d].map((v,i)=>({v,i,d}))).filter(o=>o.v).sort((a,b)=>a.v-b.v||a.d-b.d||a.i-b.i);
   $('list').innerHTML=rows.map(o=>`<button class="row" data-i="${o.i}"><span>${o.d&&o.i!==X?`J${J[o.i+1][0]} to J${J[o.i][0]}`:nm(o.i)}<small>${way(o.d)}. ${what(D[o.d][o.i])}</small></span><b><i class="sw" style="background:${col(o.v)}"></i>${o.v} mph</b></button>`).join('')||`<p>${ready?'No temporary limits are being reported.':'Nothing to show yet.'}</p>`;
 }
@@ -264,7 +274,7 @@ const board=(x,small)=>`<div class="board">${x.lines.map(esc).join('<br>')}${sma
 function here(i){ // boards for the chosen stretch, warnings first
   if(!signs)return'';
   const seen=new Set(),got=signs.filter(x=>x.at&&x.at.i===i).sort((a,b)=>alert(b)-alert(a)||rank(a.lines.join(' '))-rank(b.lines.join(' '))).filter(x=>{const k=x.at.d+x.lines.join();return!seen.has(k)&&seen.add(k)});
-  return got.length?`<div class="boards">${got.slice(0,3).map(x=>board(x,way(x.at.d))).join('')}</div>`:'';
+  return got.length?`<div class="boards">${got.slice(0,$('map').clientWidth<1080?2:3).map(x=>board(x,way(x.at.d))).join('')}</div>`:'';
 }
 // Weather: 21 points round the ring as [km, latitude, longitude], from Open-Meteo, only when switched on
 const WP=[[5.9,51.451,.239],[11.3,51.409,.215],[16,51.374,.177],[31.5,51.276,.073],[40.9,51.258,-.054],[48.3,51.268,-.156],[54.6,51.265,-.241],[64.2,51.316,-.342],[70.4,51.312,-.426],[79.4,51.368,-.505],[90.3,51.456,-.519],[96.8,51.511,-.502],[109.1,51.626,-.523],[119.9,51.71,-.431],[131.6,51.706,-.253],[139,51.688,-.161],[148.3,51.682,-.033],[158,51.687,.102],[170.5,51.621,.244],[180.7,51.539,.282],[186.2,51.491,.268]];
@@ -297,6 +307,11 @@ function modes(){
   const q=[];for(const d of[0,1]){let p=null;for(let i=0;i<N;i++){const v=SP[d][i]?near5(SP[d][i]):0;if(v&&v<=35){if(p&&p.b===i-1&&p.v===v)p.b=i;else q.push(p={d,v,a:i,b:i})}}}
   q.sort((a,b)=>a.v-b.v);
   $('slow').innerHTML=q.map(o=>`<button class="row" data-i="${o.a}"><span>${o.a===X?'Dartford Crossing':o.d?`J${J[(o.b+1)%N][0]} to J${J[o.a][0]}`:`J${J[o.a][0]} to J${J[(o.b+1)%N][0]}`}<small>${way(o.d)}</small></span><b><i class="sw" style="background:${scol(o.v)}"></i>about ${o.v} mph</b></button>`).join('')||`<p class="gone">${timed?'No slow stretches showing.':'No journey times are available just now.'}</p>`;
+}
+// keep the centre panel inside the ring, however much there is to say
+function fit(){
+  const m=$('mid'),R=Math.max(1,2*(.43*$('map').clientHeight-($('svg').getBoundingClientRect().top-$('map').getBoundingClientRect().top)-segs.top-6));
+  m.style.transform=`translate(-50%,-50%) scale(${Math.min(1,R/m.offsetHeight).toFixed(3)})`;
 }
 function drawWx(){
   $('wxbox').hidden=!wxOn;$('wet').setAttribute('aria-pressed',wxOn);
@@ -365,18 +380,20 @@ let busy=false;
 async function load(){
   if(busy)return;busy=true;
   try{
-    const [j,a,b]=await Promise.all([get('/limits'),get('/signs').catch(()=>null),get('/incidents').catch(()=>null)]);
-    if(!Array.isArray(j.limits))throw new Error('no limits');
+    let z=await get('/all').catch(()=>null);
+    if(!z){const[p,q,w]=await Promise.all(['/limits','/signs','/incidents'].map(k=>get(k).catch(()=>null)));z={limits:p,signs:q,incidents:w}}
+    const j=z.limits&&Array.isArray(z.limits.limits)?z.limits:null,a=z.signs,b=z.incidents;
+    if(!j&&!(a&&a.signs))throw new Error('nothing came back');
     signs=a&&a.signs?a.signs.map(x=>({...x,lines:x.lines.map(l=>String(l).toUpperCase()),at:spot(x)})).filter(x=>!/UNDER TEST/.test(x.lines.join(' '))):null;
     incs=b&&b.incidents?one(b.incidents.map(x=>({...x,g:x.places.map(p=>stretches(p)).find(Boolean)||null}))):null;
     const times=(signs||[]).filter(x=>!(Date.now()-Date.parse(x.set)>72e5)).map(timings);timed=times.filter(t=>t.length).length;SP=solve(times.flat());
     lists();
-    ready=true;sort(j.limits);
-    const newest=Math.max(0,...j.limits.filter(x=>x.type==='unplanned').map(x=>Date.parse(x.start)||0)),n=V.flat().filter(Boolean).length;
-    $('stat').textContent=`Checked at ${clock(j.updated)}. `+(newest?`The newest overhead limit shown was set at ${clock(newest)}.`:'No overhead limits are being reported.')+(missed?` ${missed} could not be placed on the map.`:'');
+    ready=!!j;sort(j?j.limits:[]);
+    const when=Math.max(Date.parse(a&&a.updated)||0,Date.parse(j&&j.updated)||0),old=Math.round((Date.now()-when)/6e4);
+    $('stat').textContent=(old>15?`This information is ${old} minutes old. `:`Updated at ${clock(when)}. `)+(j?'':'Speed limits are not available just now.');
     paint();
   }catch(e){
-    $('stat').textContent=ready?'Could not refresh just now, so these limits may be out of date. Trying again shortly.':'The limits are not available just now. Trying again shortly.';
+    $('stat').textContent=ready?'Could not refresh just now, so this may be out of date. Trying again shortly.':'Live information is not available just now. Trying again shortly.';
   }
   busy=false;
 }
