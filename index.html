@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 21, 24 December 2026
+     VERSION 22, 24 December 2026
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -86,7 +86,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 21, 24 December 2026.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 22, 24 December 2026.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -316,9 +316,13 @@ function modes(){
   $('slow').innerHTML=q.map(o=>`<button class="row" data-i="${o.a}"><span>${o.a===X?'Dartford Crossing':o.d?`J${J[(o.b+1)%N][0]} to J${J[o.a][0]}`:`J${J[o.a][0]} to J${J[(o.b+1)%N][0]}`}<small>${way(o.d)}</small></span><b><i class="sw" style="background:${scol(o.v)}"></i>about ${o.v} mph</b></button>`).join('')||`<p class="gone">${timed?'No slow stretches showing.':'No journey times are available just now.'}</p>`;
 }
 // keep the centre panel inside the ring, however much there is to say
-function fit(){
-  const m=$('mid'),R=Math.max(1,2*(.43*$('map').clientHeight-($('svg').getBoundingClientRect().top-$('map').getBoundingClientRect().top)-segs.top-6));
-  m.style.transform=`translate(-50%,-50%) scale(${Math.min(1,R/m.offsetHeight).toFixed(3)})`;
+function fit(){ // keep the centre panel clear of the ring and of any signs along its top edge
+  const m=$('mid'),M=$('map').getBoundingClientRect(),h=m.offsetHeight,w=m.offsetWidth/2+8,cx=M.width/2,c=.43*M.height;
+  let T=$('svg').getBoundingClientRect().top-M.top+segs.top+6;
+  document.querySelectorAll('#svg [aria-label^="Read the"]').forEach(e=>{const q=e.lastElementChild.previousElementSibling||e,b=q.getBoundingClientRect(),y=b.bottom-M.top,x=b.left-M.left;
+    if(y<c-h/4&&y>T&&x<cx+w&&x+b.width>cx-w)T=Math.max(T,y+6)});
+  const down=Math.min(30,Math.max(0,T-(c-h/2))),k=Math.min(1,2*(c+down-T)/h);
+  m.style.transform=`translate(-50%,calc(-50% + ${down.toFixed(1)}px)) scale(${k.toFixed(3)})`;
 }
 function drawWx(){
   $('wxbox').hidden=!wxOn;$('wet').setAttribute('aria-pressed',wxOn);
