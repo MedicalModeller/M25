@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 26, 24 December 2026
+     VERSION 27, 24 December 2026
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -116,7 +116,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 26, 24 December 2026.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 27, 24 December 2026.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -502,8 +502,8 @@ document.addEventListener('click',e=>{const g=window.goatcounter,t=e.target.clos
   if(!t||!g||!g.count)return;
   const n=t.id==='wet'?['weather-click','Weather button']:t.id==='move'?['cars-click','Moving cars button']:t.id==='mode'?['speeds-click','Real speeds button']:t.classList.contains('ko')?['kofi-click','Buy me a coffee']:t.href.includes('tube.')?['tube-click','Tube Live link']:['feedback-click','Send feedback'];
   g.count({path:n[0],title:n[1],event:true})});
-/* Visit total beside the buttons: appears only if "Allow adding visitor counts" is ticked in GoatCounter settings */
-fetch('https://m25.goatcounter.com/counter/TOTAL.json').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.count)return;
+/* Visits to the page itself, not button clicks. GoatCounter may hold this number for up to four hours. It appears only if "Allow adding visitor counts" is ticked in GoatCounter settings */
+fetch('https://m25.goatcounter.com/counter/%2F.json?start=2026-12-24').then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.count)return;
   const s=document.createElement('span');s.id='visits';s.style.cssText='font-size:15px;padding:0 6px';s.textContent=d.count+' visits';document.querySelector('header .b').appendChild(s)}).catch(()=>{});
 </script>
 <script data-goatcounter="https://m25.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
