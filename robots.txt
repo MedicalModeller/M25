@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://m25.trent-park.org/sitemap.xml
