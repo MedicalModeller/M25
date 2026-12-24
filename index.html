@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 24, 24 December 2026
+     VERSION 25, 24 December 2026
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://m25.trent-park.org/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="M25 live"><meta name="application-name" content="M25 live">
 <meta property="og:type" content="website"><meta property="og:site_name" content="M25 live">
 <meta property="og:title" content="M25 live traffic: speeds, limits and gantry signs"><meta property="og:description" content="Live M25 traffic on one simple ring map: average speeds between junctions in both directions, speed limits, gantry sign messages, incidents and weather. Free to use.">
 <meta property="og:url" content="https://m25.trent-park.org/"><meta property="og:image" content="https://m25.trent-park.org/share.png">
@@ -43,13 +43,42 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff;display:bloc
 .b{align-items:center}.fb{color:#fff;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;padding:0 6px;text-underline-offset:3px}.ko{display:inline-flex;align-items:center;min-height:44px;color:#fff}.ko img{height:36px;width:auto;border:0;display:block}
 .note{flex-basis:100%;font-size:15px}#stat{flex:1 1 300px;font-size:17px;font-weight:600}
 .rear,.beam{opacity:0;transition:opacity .25s}.beam{transition-duration:.6s}.slow .rear,.murk .beam{opacity:1}
+.savedlg{color-scheme:light;font-size:16px;max-width:30rem;width:calc(100% - 2rem);border:0;border-radius:14px;padding:1.2rem 1.3rem;color:#10192b;background:#ffffff;box-shadow:0 10px 40px rgba(0,0,0,.35);font-family:inherit}
+.savedlg::backdrop{background:rgba(10,15,40,.55)}
+.savedlg h2{margin:0 0 .5rem;font-size:1.25rem}
+.savedlg h3{margin:1rem 0 .4rem;font-size:1rem}
+.savedlg p{margin:.4rem 0;line-height:1.45}
+.savedlg ol{margin:.3rem 0 .6rem;padding-left:1.4rem;line-height:1.5}
+.savedlg li{margin:.25rem 0}
+.savebtns{display:flex;gap:8px;flex-wrap:wrap;margin:.8rem 0 .2rem}
+.savebtns button,.saveclose{font:inherit;font-weight:600;font-size:.95rem;line-height:1;min-height:44px;padding:10px 16px;border-radius:999px;border:1.5px solid #10192b;background:#10192b;color:#ffffff;cursor:pointer}
+#sharelink,.saveclose{background:#ffffff;color:#10192b}
+.copymsg{font-weight:600;color:#00703c;min-height:1.2em}
+.linkbox{width:100%;font-size:.9rem;padding:6px 8px;border:1px solid #9aa0ae;border-radius:6px;margin:.2rem 0}
+.saveother{margin:.8rem 0;border-top:1px solid #dfe2ea;padding-top:.6rem}
+.saveother summary{cursor:pointer;font-weight:600}
+.saveclose{margin-top:.6rem}
+.savedlg button:focus-visible,.saveother summary:focus-visible{outline:3px solid #1f6fd1;outline-offset:2px}
 </style>
 <header><div class="in"><h1>M25 live</h1>
-<p class="note" id="stat" role="status">Fetching the latest traffic...</p><div class="b"><button id="again">Refresh</button> <button id="mode" aria-pressed="true">Real speeds</button> <button id="move" aria-pressed="true">Moving cars</button> <button id="wet" aria-pressed="false">Weather</button>
+<p class="note" id="stat" role="status">Fetching the latest traffic...</p><div class="b"><button id="again">Refresh</button> <button id="mode" aria-pressed="true">Real speeds</button> <button id="move" aria-pressed="true">Moving cars</button> <button id="wet" aria-pressed="false">Weather</button> <button id="savebtn" type="button" title="Keep a shortcut to this page on your phone or computer">Save this page</button>
 <a class="fb" href="https://tube.trent-park.org/" title="Live Tube, Overground, DLR, Elizabeth line and bus maps, also by TudorDesigns">Tube Live</a>
 <a class="fb" href="https://forms.gle/BzYX2rx3Sgv4gb5V9" target="_blank" rel="noopener" title="Spotted a problem or got an idea? Tell us here.">Send feedback</a>
 <a class="ko" href="https://ko-fi.com/O3K529OQJO" target="_blank" rel="noopener" title="M25 live is free to use. If it helps you, a coffee keeps it going."><img height="36" src="https://storage.ko-fi.com/cdn/kofi6.png?v=6" alt="Buy Me a Coffee at ko-fi.com"></a></div>
 <p class="note" id="about"></p></div></header>
+<dialog id="savedlg" class="savedlg" aria-labelledby="savetitle">
+  <h2 id="savetitle">Save this page</h2>
+  <p>Save <b>M25 live</b> and you can come straight back here with one tap.</p>
+  <div class="savebtns">
+    <button type="button" id="copylink">Copy the link</button>
+    <button type="button" id="sharelink" hidden>Share…</button>
+  </div>
+  <p id="copymsg" class="copymsg" role="status"></p>
+  <input id="linkbox" class="linkbox" readonly aria-label="Link to this page" hidden>
+  <div id="savehow"></div>
+  <details class="saveother"><summary>Instructions for other phones and computers</summary><div id="saveall"></div></details>
+  <form method="dialog"><button class="saveclose">Close</button></form>
+</dialog>
 <style>
 .boards{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}.boards .board{margin:0!important}#mid .boards{margin-top:12px;gap:6px}#mid .board{font-size:14px;padding:6px 10px 5px;white-space:nowrap}@media(max-width:899px){#mid .boards{display:none}}@media(min-width:900px){#under{display:none}}#under{padding:0 0 22px}
 .board{background:#101214;color:#ffb81c;border-radius:6px;padding:9px 14px 7px;font-size:15px;font-weight:600;line-height:1.35;text-align:center;width:fit-content;max-width:100%;margin:0 auto}.board small{display:block;color:#d3d8de;font-size:13px;font-weight:400}
@@ -87,7 +116,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 24, 24 December 2026.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 25, 24 December 2026.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -428,6 +457,46 @@ function start(){
 }
 start();
 }
+/* ---------- "Save this page": copy/share the link and plain instructions for a home-screen shortcut or bookmark ---------- */
+(function(){
+  var dlg=document.getElementById("savedlg"); if(!dlg)return;
+  var ua=navigator.userAgent||"";
+  var ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  var samsung=/SamsungBrowser/.test(ua), android=/Android/.test(ua), mac=/Macintosh|Mac OS X/.test(ua)&&!ios;
+  var HOW={
+    ios:["On an iPhone or iPad (Safari)",["Tap the <b>Share</b> button: the square with an arrow pointing up. It's at the bottom of the screen (at the top on an iPad).",
+         "Scroll down the list and tap <b>Add to Home Screen</b>.","Tap <b>Add</b> in the top corner.",
+         "An icon now sits on your home screen. Tap it any time to come straight back to this page."]],
+    android:["On an Android phone (Chrome)",["Tap the <b>three dots ⋮</b> at the top right of the screen.",
+         "Tap <b>Add to Home screen</b>. (On some phones it says <b>Install app</b>.)","Tap <b>Add</b>, then <b>Add</b> again if asked.",
+         "An icon now sits on your home screen. Tap it any time to come straight back to this page."]],
+    samsung:["On a Samsung phone (Samsung Internet)",["Tap the <b>three lines ☰</b> at the bottom right of the screen.",
+         "Tap <b>Add page to</b>, then <b>Home screen</b>.","Tap <b>Add</b>.",
+         "An icon now sits on your home screen. Tap it any time to come straight back to this page."]],
+    pc:["On a computer",["Press the <b>Ctrl</b> and <b>D</b> keys together"+"<span class=macnote> (on a Mac, press <b>⌘ Cmd</b> and <b>D</b>)</span>.",
+         "A small box appears. Click <b>Done</b>.","Next time, click the star or open your <b>Bookmarks</b> and choose this page."]]
+  };
+  function block(k){var h=HOW[k];return "<h3>"+h[0]+"</h3><ol>"+h[1].map(function(x){return "<li>"+x+"</li>";}).join("")+"</ol>";}
+  var mine=ios?"ios":samsung?"samsung":android?"android":"pc";
+  document.getElementById("savehow").innerHTML="<p><b>To keep it on your "+(mine==="pc"?"computer":"phone")+":</b></p>"+block(mine);
+  document.getElementById("saveall").innerHTML=["ios","android","samsung","pc"].filter(function(k){return k!==mine;}).map(block).join("");
+  if(!mac)dlg.querySelectorAll("#savehow .macnote").forEach(function(x){x.remove();});
+  var share=document.getElementById("sharelink");
+  if(navigator.share&&(ios||android))share.hidden=false;
+  document.getElementById("savebtn").addEventListener("click",function(){
+    document.getElementById("copymsg").textContent=""; document.getElementById("linkbox").hidden=true;
+    if(dlg.showModal)dlg.showModal(); else dlg.setAttribute("open","");
+    if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"save-click",title:"Save this page",event:true});
+  });
+  document.getElementById("copylink").addEventListener("click",function(){
+    var url="https://m25.trent-park.org/", msg=document.getElementById("copymsg"), box=document.getElementById("linkbox");
+    function shown(){box.value=url;box.hidden=false;box.focus();box.select();msg.textContent="Press and hold (or right-click) the link below and choose Copy.";}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(function(){msg.textContent="Link copied. You can now paste it into an email, a message or your notes.";},shown);
+    else shown();
+  });
+  share.addEventListener("click",function(){navigator.share({title:"M25 live traffic",url:"https://m25.trent-park.org/"}).catch(function(){});});
+  dlg.addEventListener("click",function(e){if(e.target===dlg)dlg.close();});   /* tap outside to close */
+})();
 /* Visit counting (GoatCounter: no cookies, no personal data) */
 document.addEventListener('click',e=>{const g=window.goatcounter,t=e.target.closest&&e.target.closest('#wet,#move,#mode,.fb,.ko');
   if(!t||!g||!g.count)return;
