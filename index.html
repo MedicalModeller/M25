@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 27, 24 December 2026
+     VERSION 29, 26 December 2026
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -116,7 +116,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 27, 24 December 2026.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 29, 26 December 2026.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -195,10 +195,10 @@ function solve(obs){ // minutes per kilometre for each stretch that best fit all
   });
 }
 
-const ALERT=/CLOS|ACCIDENT|COLLISION|CRASH|INCIDENT|QUEUE|CONGEST|OBSTRUCT|BROKEN|ANIMAL|DEBRIS|FIRE|SMOKE|FLOOD|SPILL|DELAY|SLOW|STOP|DIVERT|DIVERSION|ICE\b|SNOW|FOG|SPRAY|WIND|SKID|WORKS|WORKFORCE|POLICE|PEDESTRIAN|LANE|CAUTION|HAZARD|ONCOMING|LONG DELAY|REDUCE|MERGE/i;
+const ALERT=/CLOS|ACCIDENT|COLLISION|CRASH|INCIDENT|QUEUE|CONGEST|OBSTRUCT|BROKEN|STRANDED|ANIMAL|DEBRIS|FIRE|SMOKE|FLOOD|SPILL|DELAY|SLOW|STOP|DIVERT|DIVERSION|ICE\b|SNOW|FOG|SPRAY|WIND|SKID|WORKS|WORKFORCE|POLICE|PEDESTRIAN|LANE|CAUTION|HAZARD|ONCOMING|LONG DELAY|REDUCE|MERGE/i;
 const DATED=/\b(JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|JAN|FEB|MAR|APR|JUN|JUL|AUG|SEPT?|OCT|NOV|DEC)\b/;
 const alert=x=>!(x.types||[]).some(t=>/campaign|travelTime/i.test(t))&&ALERT.test(x.lines.join(' '))&&!DATED.test(x.lines.join(' '))&&!(Date.now()-Date.parse(x.set)>864e5);
-const rank=t=>/\bM\d+ (J|DELAYS)/.test(t)?2.5:/COLLISION|ACCIDENT|CRASH/.test(t)?0:/CLOS|INCIDENT|OBSTRUCT|BROKEN|FIRE|ONCOMING|PEDESTRIAN|ANIMAL|DEBRIS/.test(t)?1:/^CAUTION$/.test(t)?3:2;
+const rank=t=>/\bM\d+ (J|DELAYS)/.test(t)?2.5:/COLLISION|ACCIDENT|CRASH/.test(t)?0:/CLOS|INCIDENT|OBSTRUCT|BROKEN|STRANDED|FIRE|ONCOMING|PEDESTRIAN|ANIMAL|DEBRIS/.test(t)?1:/^CAUTION$/.test(t)?3:2;
 function sort(limits){
   V=[Array(N).fill(0),Array(N).fill(0)];D=[J.map(()=>[]),J.map(()=>[])];missed=0;
   for(const x of limits){const g=stretches(x);if(!g||!(x.mph>0)){missed++;continue}
