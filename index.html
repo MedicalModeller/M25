@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 29, 26 December 2026
+     VERSION 30, 27 December 2026
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -116,7 +116,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 29, 26 December 2026.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 30, 27 December 2026.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -163,18 +163,26 @@ function spot(x){
 // A sign at kilometre k saying "J10 18 MINS, J12 38 MINS" gives the time from the sign to J10, and from J10 to J12.
 const ROUND=188.3,LEN=KM.map((k,i)=>((KM[(i+1)%N]-k)%ROUND+ROUND)%ROUND);
 const mod=x=>((x%ROUND)+ROUND)%ROUND;
+const share=(a,far)=>LEN.map((l,i)=>{const s=mod(KM[i]-a);let n=0;for(const o of[0,-ROUND])n+=Math.max(0,Math.min(far,s+o+l)-Math.max(0,s+o));return n}); // which stretches a trip covers, and by how much
+// A delay between two M25 junctions is taken as the usual time at 70 mph plus the delay.
+function delay(text,d){
+  const m=/\b(?:M25|A282)\s+J(\d+[AB]?)\s*-\s*(?:J(\d+[AB]?)|(A\d+))\b[^]*?(\d+)\s*MINS?\s+DELAY/i.exec(text);if(!m)return[];
+  const at=q=>J.findIndex(y=>y[0]===q.toLowerCase()),a=at(m[1]),b=m[2]?at(m[2]):J.filter(y=>y[1]===m[3].toUpperCase()).length===1?J.findIndex(y=>y[1]===m[3].toUpperCase()):-1;
+  if(a<0||b<0||a===b)return[];
+  const far=d?mod(KM[a]-KM[b]):mod(KM[b]-KM[a]);if(far>70)return[];
+  return[{d,far,t:far*.533+ +m[4],w:share(d?KM[b]:KM[a],far),k:d+m[1]+'-'+(m[2]||m[3])}];
+}
 function timings(x){
   const m=/(\d{4})[A-Z]\d?\s*$/i.exec(x.id||'');if(!m||!x.at)return[];
   const d=x.at.d,k=m[1]/10-400,text=x.lines.join(' '),out=[];
+  if(/DELAY/i.test(text))return delay(text,d);          // "M25 J12-J17 25 MINS DELAY" is extra time, not the time to J17
+  if(/\b(M(?!25\b)\d+|A(?!282\b)\d+)(\(M\))?\s*J\d/i.test(text))return[]; // junctions on another road
   let from=k,sofar=0;
   for(const q of text.matchAll(/\bJ(\d+[AB]?)\b(?:(?!\bJ\d)[^])*?(\d+)\s*MINS?\b/gi)){
     const j=J.findIndex(y=>y[0]===q[1].toLowerCase());if(j<0)break;
     const far=d?mod(from-KM[j]):mod(KM[j]-from),t=q[2]-sofar;
     if(far>70||t<0)break;
-    if(far>=2&&t>0){ // which stretches this covers, and by how much
-      const a=d?KM[j]:from;
-      out.push({d,t,far,w:LEN.map((l,i)=>{const s=mod(KM[i]-a);let n=0;for(const o of[0,-ROUND])n+=Math.max(0,Math.min(far,s+o+l)-Math.max(0,s+o));return n})});
-    }
+    if(far>=2&&t>0)out.push({d,t,far,w:share(d?KM[j]:from,far)});
     from=KM[j];sofar=+q[2];
   }
   return out;
@@ -197,8 +205,8 @@ function solve(obs){ // minutes per kilometre for each stretch that best fit all
 
 const ALERT=/CLOS|ACCIDENT|COLLISION|CRASH|INCIDENT|QUEUE|CONGEST|OBSTRUCT|BROKEN|STRANDED|ANIMAL|DEBRIS|FIRE|SMOKE|FLOOD|SPILL|DELAY|SLOW|STOP|DIVERT|DIVERSION|ICE\b|SNOW|FOG|SPRAY|WIND|SKID|WORKS|WORKFORCE|POLICE|PEDESTRIAN|LANE|CAUTION|HAZARD|ONCOMING|LONG DELAY|REDUCE|MERGE/i;
 const DATED=/\b(JANUARY|FEBRUARY|MARCH|APRIL|JUNE|JULY|AUGUST|SEPTEMBER|OCTOBER|NOVEMBER|DECEMBER|JAN|FEB|MAR|APR|JUN|JUL|AUG|SEPT?|OCT|NOV|DEC)\b/;
-const alert=x=>!(x.types||[]).some(t=>/campaign|travelTime/i.test(t))&&ALERT.test(x.lines.join(' '))&&!DATED.test(x.lines.join(' '))&&!(Date.now()-Date.parse(x.set)>864e5);
-const rank=t=>/\bM\d+ (J|DELAYS)/.test(t)?2.5:/COLLISION|ACCIDENT|CRASH/.test(t)?0:/CLOS|INCIDENT|OBSTRUCT|BROKEN|STRANDED|FIRE|ONCOMING|PEDESTRIAN|ANIMAL|DEBRIS/.test(t)?1:/^CAUTION$/.test(t)?3:2;
+const alert=x=>!(x.types||[]).some(t=>/campaign/i.test(t)||/travelTime/i.test(t)&&!/DELAY/i.test(x.lines.join(' ')))&&ALERT.test(x.lines.join(' '))&&!DATED.test(x.lines.join(' '))&&!(Date.now()-Date.parse(x.set)>864e5);
+const rank=t=>/^M25 .*\d MINS? DELAY/i.test(t)?1.2:/\bM\d+ (J|DELAYS)/.test(t)?2.5:/COLLISION|ACCIDENT|CRASH/.test(t)?0:/CLOS|INCIDENT|OBSTRUCT|BROKEN|STRANDED|FIRE|ONCOMING|PEDESTRIAN|ANIMAL|DEBRIS/.test(t)?1:/^CAUTION$/.test(t)?3:2;
 function sort(limits){
   V=[Array(N).fill(0),Array(N).fill(0)];D=[J.map(()=>[]),J.map(()=>[])];missed=0;
   for(const x of limits){const g=stretches(x);if(!g||!(x.mph>0)){missed++;continue}
@@ -342,7 +350,7 @@ function runs(){ // neighbouring stretches with the same weather
 const TEXT=`The colours show speed limits on the overhead signs and at roadworks, not how fast traffic is moving. A series of 40MPH often means a queue. Green means no temporary limit has been reported, which does not always mean the road is clear. The feed can run well behind, so always follow the signs on the road.`;
 function modes(){
   $('mode').setAttribute('aria-pressed',bySpeed);
-  $('about').textContent=bySpeed?`The colours show average traffic speeds, worked out from the journey times on ${timed||'the'} gantry signs. They are estimates over several miles, so a short queue may not show. Grey means no reading. The round signs are speed limits. Always follow the signs on the road.`:TEXT;
+  $('about').textContent=bySpeed?`The colours show average traffic speeds, worked out from the journey times and delays on ${timed||'the'} gantry signs. They are estimates over several miles, so a short queue may not show. Grey means no reading. The round signs are speed limits. Always follow the signs on the road.`:TEXT;
   document.querySelectorAll('.ks').forEach(e=>e.hidden=!bySpeed);document.querySelectorAll('.kl').forEach(e=>e.hidden=bySpeed);
   $('slowbox').hidden=!bySpeed;if(!bySpeed)return;
   const q=[];for(const d of[0,1]){let p=null;for(let i=0;i<N;i++){const v=SP[d][i]?near5(SP[d][i]):0;if(v&&v<=35){if(p&&p.b===i-1&&p.v===v)p.b=i;else q.push(p={d,v,a:i,b:i})}}}
@@ -431,7 +439,8 @@ async function load(){
     if(!j&&!(a&&a.signs))throw new Error('nothing came back');
     signs=a&&a.signs?a.signs.map(x=>({...x,lines:x.lines.map(l=>String(l).toUpperCase()),at:spot(x)})).filter(x=>!/UNDER TEST/.test(x.lines.join(' '))):null;
     incs=b&&b.incidents?one(b.incidents.map(x=>({...x,g:x.places.map(p=>stretches(p)).find(Boolean)||null}))):null;
-    const times=(signs||[]).filter(x=>!(Date.now()-Date.parse(x.set)>72e5)).map(timings);timed=times.filter(t=>t.length).length;SP=solve(times.flat());
+    const times=(signs||[]).filter(x=>!(Date.now()-Date.parse(x.set)>72e5)).map(timings);timed=times.filter(t=>t.length).length;SP=solve([...new Map(times.flat().map((o,i)=>[o.k||i,o])).values()]); // the same delay on several signs counts once
+   
     lists();
     ready=!!j;sort(j?j.limits:[]);
     const when=Math.max(Date.parse(a&&a.updated)||0,Date.parse(j&&j.updated)||0),old=Math.round((Date.now()-when)/6e4);
