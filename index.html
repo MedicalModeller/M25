@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 30, 27 December 2026
+     VERSION 31, 27 December 2026
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -116,7 +116,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 30, 27 December 2026.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 31, 27 December 2026.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -128,7 +128,8 @@ const col=v=>v?`var(--${(bands.find(b=>v>=b[0])||bands[3])[1]})`:ready?'var(--s0
 const SB=[[52.5,'s0','55 mph or more'],[37.5,'s1','40 to 50'],[22.5,'s2','25 to 35'],[7.5,'s3','10 to 20'],[.1,'s4','Under 10']];
 const scol=v=>v?`var(--${SB.find(b=>v>=b[0])[1]})`:'var(--none)';
 const near5=v=>Math.max(5,Math.round(v/5)*5);
-const st={sel:13,move:true};
+const st={sel:J.findIndex(j=>j[0]==='23'),move:true}; // opens at J23 to J24, or at the stretch last looked at on this device
+try{const i=J.findIndex(j=>j[0]===localStorage.getItem('m25-view'));if(i>=0)st.sel=i}catch(e){}
 try{if(localStorage.getItem('m25-cars')==='off')st.move=false}catch(e){}
 let V=[[],[]],cars=[.12,.62],D=[[],[]],P=[],nodes=[],L=0,els=[],segs={},ready=false;
 const ix=n=>J.findIndex(j=>j[0]===String(n).toLowerCase());
@@ -453,7 +454,7 @@ async function load(){
 }
 function start(){
   const pick=e=>{const b=e.target.closest('[data-i]');if(!b)return shut();const q=b.dataset;
-    pop=q.d===undefined?null:{i:+q.i,d:+q.d,x:+q.x,y:+q.y};st.sel=+q.i;paint();if(pop)$('shut').focus({preventScroll:true});else shut()};
+    pop=q.d===undefined?null:{i:+q.i,d:+q.d,x:+q.x,y:+q.y};st.sel=+q.i;try{localStorage.setItem('m25-view',J[st.sel][0])}catch(e){}paint();if(pop)$('shut').focus({preventScroll:true});else shut()};
   $('pop').onclick=e=>{if(e.target.id==='shut')shut()};addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
   $('svg').onclick=pick;for(const k of['slow','list','msgs','others','incs','wxlist'])$(k).onclick=pick;$('svg').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(e)}};
   $('mode').onclick=()=>{bySpeed=!bySpeed;paint()};
