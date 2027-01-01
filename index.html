@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 38, 1 January 2027
+     VERSION 39, 1 January 2027
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -117,7 +117,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 38, 1 January 2027.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 39, 1 January 2027.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -302,7 +302,7 @@ function place(){
   cars.forEach((f,d)=>c.children[d+1].classList.toggle('murk',murky(under(f)))); // headlights on in rain, snow or fog
   if(wx)cars.forEach((f,d)=>{const h=hazards(wat(under(f))),k=c.children[d+1].classList;k.toggle('wet',h.some(q=>q==='rain'||q==='heavy'||q==='snow'));const w=k.contains('wet')&&c.children[d+1].querySelectorAll('.wipe path');if(w){const a=(141-45*Math.cos(performance.now()/(h.includes('heavy')?380:750)*Math.PI)).toFixed(1);w.forEach(p=>p.setAttribute('transform',`rotate(${a})`))}}); // wipers in rain or snow, faster in heavy rain
   cars.forEach((f,d)=>{const o=d?-segs.off:segs.off,go=d?-1:1,u=((f%1)+1)%1*S,k=Math.floor(u),t=u-k,A=segs.at(k/S,o),B=segs.at((k+1)/S,o),p=segs.at((k-6)/S,o),q=segs.at((k+7)/S,o);
-    c.children[d+1].setAttribute('transform',`translate(${(A[0]+(B[0]-A[0])*t).toFixed(2)} ${(A[1]+(B[1]-A[1])*t).toFixed(2)}) rotate(${(Math.atan2((q[1]-p[1])*go,(q[0]-p[0])*go)*180/Math.PI).toFixed(1)})`)});
+    c.children[d+1].setAttribute('transform',`translate(${(A[0]+(B[0]-A[0])*t).toFixed(2)} ${(A[1]+(B[1]-A[1])*t).toFixed(2)}) rotate(${(Math.atan2((q[1]-p[1])*go,(q[0]-p[0])*go)*180/Math.PI).toFixed(1)}) translate(${segs.tiny?7:10} 0) rotate(${slip(d).toFixed(1)}) translate(${segs.tiny?-7:-10} 0)`)});
 }
 // snow: a white cap settles on a car in snow and melts once it is out, and a few flakes drift over the snowy stretches
 const snowy=i=>!!wx&&hazards(wat(i)).includes('snow'),cap=[0,0];let FL=[];
@@ -326,6 +326,9 @@ function mists(){
     for(const i of L)for(let n=0;n<k;n++){const a=nodes[i],l=segs.end(i)-a,m=a+l*(n+.5)/k,h=l*.45,w=i%2?1:-1;MI.push({a:m-h*w,b:m+h*w,p:(n/k+i*.37)%1,s:13+(i*5+n*3)%6,w:segs.tiny?2:5,r:R0*(1+.25*((i+n)%2)),k:.34*thick(i)})}}
   g.innerHTML=MI.map(()=>'<circle r="1" fill="url(#mg)"/>').join('');drift();
 }
+// ice: the back of the car slides out and is caught again, a quick wiggle every few seconds while ice is possible
+const icy=i=>!!wx&&hazards(wat(i)).includes('ice'),slide=[0,0];
+const slip=d=>{const t=(performance.now()/1000+d*1.9)%3.6;return slide[d]&&t<1.6?11*slide[d]*Math.sin(Math.PI*t/1.6)*Math.sin(2*Math.PI*1.9*t):0};
 // which stretch a car is on, and how briskly it should go there (exaggerated so the change is easy to see)
 const under=f=>{let i=X;while(i>0&&f<nodes[i])i--;return f<nodes[0]?X:i};
 const pace=v=>!v?1.2:v>=60?.45:v>=50?.3:v>=40?.18:.11;
@@ -340,6 +343,7 @@ function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;
     now[d]+=(want-now[d])*Math.min(1,dt*3); // brake and pull away smoothly
     cars[d]=((cars[d]+(d?-1:1)*now[d]*dt/40)%1+1)%1}
     for(const d of[0,1])cap[d]=snowy(under(cars[d]))?Math.min(1,cap[d]+dt/1.5):Math.max(0,cap[d]-dt/3.5); // settles in 1.5 s, melts in 3.5
+    for(const d of[0,1])slide[d]=Math.max(0,Math.min(1,slide[d]+(icy(under(cars[d]))?dt:-dt)*3));
     for(const d of[0,1]){const w=thick(under(cars[d]));veil[d]+=(w-veil[d])*Math.min(1,dt*2.5)} // fades in and out of the fog
     place();fall();drift()}
   requestAnimationFrame(tick)}
