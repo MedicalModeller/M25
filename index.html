@@ -1,7 +1,6 @@
-
 <!DOCTYPE html>
 <!-- M25 live (m25.trent-park.org) by TudorDesigns
-     VERSION 37, 1 January 2027
+     VERSION 38, 1 January 2027
      Works with m25-worker.js version 5 (Cloudflare Worker "m25-live") -->
 <html lang="en-GB"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -19,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1420);--ink:light-dark(#10192b,#eef3fb);--soft:light-dark(#4d5a70,#a9b7cc);--blue:light-dark(#0b4da2,#0d3f82);--badge:light-dark(#0b4da2,#2c6fce);--line:light-dark(#d5dce7,#2b384c);--river:light-dark(#cfe6f7,#16324a);--case:light-dark(#10192b,#000);
---none:light-dark(#aeb8c6,#4a586d);--s0:#16a35c;--s1:#e9b10a;--s2:#ee6b12;--s3:#cf1027;--s4:#6d0a1c}
+--mist:light-dark(#e4e9ef,#b4bfcd);--none:light-dark(#aeb8c6,#4a586d);--s0:#16a35c;--s1:#e9b10a;--s2:#ee6b12;--s3:#cf1027;--s4:#6d0a1c}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Overpass,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -44,7 +43,7 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:#fff;display:bloc
 .b{align-items:center}.fb{color:#fff;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;padding:0 6px;text-underline-offset:3px}.fb.box{border:2px solid #fff;border-radius:8px;padding:0 14px;font-size:13.3333px;font-weight:400;line-height:1;text-decoration:none}.fb.box:hover{background:#fff;color:#0b4da2}.ko{display:inline-flex;align-items:center;min-height:44px;color:#fff}.ko img{height:36px;width:auto;border:0;display:block}
 .note{flex-basis:100%;font-size:15px}#stat{flex:1 1 300px;font-size:17px;font-weight:600}
 .rear,.beam{opacity:0;transition:opacity .25s}.beam{transition-duration:.6s}.slow .rear,.murk .beam{opacity:1}
-.wipe{display:none}.wet .wipe{display:inline}
+.foglamp{opacity:0;transition:opacity .4s}.lamp .foglamp{opacity:1}.wipe{display:none}.wet .wipe{display:inline}
 .savedlg{color-scheme:light;font-size:16px;max-width:30rem;width:calc(100% - 2rem);border:0;border-radius:14px;padding:1.2rem 1.3rem;color:#10192b;background:#ffffff;box-shadow:0 10px 40px rgba(0,0,0,.35);font-family:inherit}
 .savedlg::backdrop{background:rgba(10,15,40,.55)}
 .savedlg h2{margin:0 0 .5rem;font-size:1.25rem}
@@ -118,7 +117,7 @@ footer{font-size:14px;color:var(--soft);padding-block:18px 28px}footer a{color:i
 <h2>Incidents and closures</h2><div id="incs" class="grid"><p>Fetching...</p></div>
 <h2>Latest limits reported</h2><div id="list"></div>
 <h2>About this M25 traffic map</h2><p class="say">M25 live shows traffic all the way round the M25, clockwise and anticlockwise, from the Dartford Crossing (A282) through junctions 1a to 31. Average speeds between junctions are worked out from the journey times on the overhead gantry signs. The page also shows temporary speed limits, sign messages, incidents and lane closures, with an optional layer for rain, fog, ice and wind. It checks for new information every two minutes. Never use it while driving.</p></div></div>
-<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 37, 1 January 2027.</footer></main>
+<footer class="in">Powered by National Highways' Transport Data Feeds. Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a> (CC BY 4.0). An unofficial page by TudorDesigns, who also make <a href="https://tube.trent-park.org/">Tube Live</a>, live maps of London's trains and buses. Version 38, 1 January 2027.</footer></main>
 <script>{
 const HOME='https://m25-live.tudordesigns.workers.dev';
 const $=i=>document.getElementById(i);
@@ -259,7 +258,7 @@ function layout(){
       return`<text x="${x}" y="${y}" text-anchor="${a}" font-size="${t.b?fs+1:14}" font-weight="${t.b?800:400}" ${t.s?'style="fill:var(--soft)"':''}>${t.t}</text>`}
   });
   if(big){o+=`<text x="${x1-off-tw-10}" y="${cy-22}" text-anchor="end" font-size="14" font-weight="600">Dartford Crossing</text>`}
-  o+=`<g id="wx"></g><g id="cars"></g><g id="flakes" pointer-events="none" aria-hidden="true"></g><g id="signs"></g>`;
+  o+=`<g id="wx"></g><g id="cars"></g><g id="flakes" pointer-events="none" aria-hidden="true"></g><g id="mist" pointer-events="none" aria-hidden="true"></g><g id="signs"></g>`;
   for(let i=0;i<N;i++)o+=`<polyline class="hit" data-i="${i}" tabindex="0" role="button" points="${line(nodes[i],end(i),0)}"/>`;
   o+='<g id="icons"></g>';
   sv.innerHTML=o;els=[...sv.querySelectorAll('.seg')];
@@ -268,7 +267,7 @@ function layout(){
   // small cars seen from above, pointing right; place() turns them to follow the road
   const z=tiny?.9:1.3;
   const pc=!tiny&&(matchMedia('(hover:hover) and (pointer:fine)').matches||Math.min(screen.width,screen.height)>=600); // wipers on computers and tablets: too small to see on a phone, even sideways
-  $('cars').innerHTML='<defs><linearGradient id="hb" gradientUnits="userSpaceOnUse" x1="12" x2="48"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>'+[0,1].map(d=>`<g><g transform="scale(${z})"><g class="beam"><path d="M12 -5L44 -11Q50 0 44 11L12 5Z" fill="url(#hb)"/></g><rect x="-13" y="-7.5" width="26" height="15" rx="5" fill="${d?'#ffd21f':'#4db5ff'}" stroke="#10192b" stroke-width="2"/>${pc?'<path d="M-.5 -5.2Q3.5 0 -.5 5.2L7.6 5.7Q10.4 0 7.6 -5.7Z" fill="#10192b"/><g class="wipe" stroke="#fff" stroke-width="1.15" stroke-linecap="round"><g transform="translate(8 -4.5)"><path d="M0 0H5.6" transform="rotate(96)"/></g><g transform="translate(8.7 .2)"><path d="M0 0H5.6" transform="rotate(96)"/></g></g>':'<path d="M3 -5Q7 0 3 5L7.5 5.5Q10 0 7.5 -5.5Z" fill="#10192b"/>'}<path d="M-6 -4.8Q-8 0 -6 4.8L-9 5Q-10.5 0 -9 -5Z" fill="#10192b"/><g class="cap" opacity="0" fill="#fff" stroke="#a9c4e0" stroke-width=".7"><path d="${pc?'M-7 -5.6Q-4 -7.2 -1.6 -5.9Q1.3 -4.8 .8 -2.2Q2.2 .4 1 2.6Q1.2 5.2 -1.6 5.9Q-4.2 7.2 -6.8 5.6Q-8.6 3.4 -7.6 .6Q-8.7 -2.8 -7 -5.6Z':'M-7 -5.6Q-3 -7.4 1 -5.9Q4.3 -4.8 3.8 -2.2Q5.4 .4 4 2.6Q4.2 5.2 1 5.9Q-3.2 7.4 -6.8 5.6Q-8.6 3.4 -7.6 .6Q-8.7 -2.8 -7 -5.6Z'}"/><path d="M9.4 -5.2Q12 -4 11.4 -1.6Q12.3 .6 11.4 2.2Q11.8 4.4 9.4 5.2Q10.9 0 9.4 -5.2ZM-10.2 -5.4Q-12.2 -3 -11.5 -.4Q-12.3 3 -10.2 5.4Q-11 0 -10.2 -5.4Z"/></g><path d="M12 -5v2.5M12 3v2.5" stroke="#fff" stroke-width="2.5"/><g class="rear"><path d="M-13 -5.6v3.6M-13 2v3.6" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-13 -5.6v3.6M-13 2v3.6" stroke="#f0001c" stroke-width="3.8" stroke-linecap="round"/></g></g></g>`).join('');place();
+  $('cars').innerHTML='<defs><linearGradient id="hb" gradientUnits="userSpaceOnUse" x1="12" x2="48"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#fff" stop-opacity=".8"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><radialGradient id="mg"><stop offset="0" stop-color="var(--mist)"/><stop offset=".55" stop-color="var(--mist)" stop-opacity=".75"/><stop offset="1" stop-color="var(--mist)" stop-opacity="0"/></radialGradient><radialGradient id="fl"><stop offset="0" stop-color="#ff1030"/><stop offset=".35" stop-color="#ff1030" stop-opacity=".55"/><stop offset="1" stop-color="#ff1030" stop-opacity="0"/></radialGradient></defs>'+[0,1].map(d=>`<g><g transform="scale(${z})"><g class="beam"><path d="M12 -5L44 -11Q50 0 44 11L12 5Z" fill="url(#hb)"/></g><rect x="-13" y="-7.5" width="26" height="15" rx="5" fill="${d?'#ffd21f':'#4db5ff'}" stroke="#10192b" stroke-width="2"/>${pc?'<path d="M-.5 -5.2Q3.5 0 -.5 5.2L7.6 5.7Q10.4 0 7.6 -5.7Z" fill="#10192b"/><g class="wipe" stroke="#fff" stroke-width="1.15" stroke-linecap="round"><g transform="translate(8 -4.5)"><path d="M0 0H5.6" transform="rotate(96)"/></g><g transform="translate(8.7 .2)"><path d="M0 0H5.6" transform="rotate(96)"/></g></g>':'<path d="M3 -5Q7 0 3 5L7.5 5.5Q10 0 7.5 -5.5Z" fill="#10192b"/>'}<path d="M-6 -4.8Q-8 0 -6 4.8L-9 5Q-10.5 0 -9 -5Z" fill="#10192b"/><g class="cap" opacity="0" fill="#fff" stroke="#a9c4e0" stroke-width=".7"><path d="${pc?'M-7 -5.6Q-4 -7.2 -1.6 -5.9Q1.3 -4.8 .8 -2.2Q2.2 .4 1 2.6Q1.2 5.2 -1.6 5.9Q-4.2 7.2 -6.8 5.6Q-8.6 3.4 -7.6 .6Q-8.7 -2.8 -7 -5.6Z':'M-7 -5.6Q-3 -7.4 1 -5.9Q4.3 -4.8 3.8 -2.2Q5.4 .4 4 2.6Q4.2 5.2 1 5.9Q-3.2 7.4 -6.8 5.6Q-8.6 3.4 -7.6 .6Q-8.7 -2.8 -7 -5.6Z'}"/><path d="M9.4 -5.2Q12 -4 11.4 -1.6Q12.3 .6 11.4 2.2Q11.8 4.4 9.4 5.2Q10.9 0 9.4 -5.2ZM-10.2 -5.4Q-12.2 -3 -11.5 -.4Q-12.3 3 -10.2 5.4Q-11 0 -10.2 -5.4Z"/></g><rect class="veil" x="-14" y="-8.5" width="28" height="17" rx="6" fill="var(--mist)" opacity="0"/><path d="M12 -5v2.5M12 3v2.5" stroke="#fff" stroke-width="2.5"/><g class="rear"><path d="M-13 -5.6v3.6M-13 2v3.6" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M-13 -5.6v3.6M-13 2v3.6" stroke="#f0001c" stroke-width="3.8" stroke-linecap="round"/></g><g class="foglamp"><circle cx="-15" r="10" fill="url(#fl)"/><circle cx="-15" r="2.7" fill="#ff1030" stroke="#fff" stroke-width="1.1"/></g></g></g>`).join('');place();
   paint();
 }
 const nm=i=>i===X?'Dartford Crossing':`J${J[i][0]} to J${J[(i+1)%N][0]}`,way=d=>d?'Anticlockwise':'Clockwise';
@@ -297,6 +296,7 @@ function paint(){
 }
 function place(){
   const c=$('cars');if(!c||!segs.at)return;
+  veil.forEach((v,d)=>{const e=c.children[d+1],w=wat(under(cars[d]));e.querySelector('.veil').setAttribute('opacity',(v*.42).toFixed(2));e.classList.toggle('lamp',!!w&&w.visibility!=null&&w.visibility<100)});
   cap.forEach((v,d)=>{const e=c.children[d+1].querySelector('.cap');e.setAttribute('opacity',Math.min(1,v*1.6).toFixed(2));e.setAttribute('transform',`scale(1 ${(.55+.45*v).toFixed(2)})`)});
   cars.forEach((f,d)=>c.children[d+1].classList.toggle('slow',pull(d)<1)); // rear lights on from yellow down
   cars.forEach((f,d)=>c.children[d+1].classList.toggle('murk',murky(under(f)))); // headlights on in rain, snow or fog
@@ -315,6 +315,17 @@ function flakes(){ // the same places every time, so a refresh does not make the
     for(const i of L)for(let n=0;n<k;n++){const[x,y]=segs.at(nodes[i]+(segs.end(i)-nodes[i])*(n+R(i,n))/k,(R(i,n+9)*2-1)*z);FL.push({x,y,p:R(i,n+20),s:4+3*R(i,n+30),w:3+3*R(i,n+40),h:segs.tiny?26:44,r:(segs.tiny?.6:.8)+.35*R(i,n+50),star:n%2})}}
   g.innerHTML=FL.map(q=>q.star?'<g fill="none" stroke-linecap="round"><path d="M0-4.6V4.6M-4-2.3L4 2.3M-4 2.3L4-2.3" stroke="#4f86c6" stroke-width="3.2"/><path d="M0-4.6V4.6M-4-2.3L4 2.3M-4 2.3L4-2.3" stroke="#fff" stroke-width="1.5"/></g>':'<circle r="2.9" fill="#fff" stroke="#4f86c6" stroke-width=".9"/>').join('');fall();
 }
+// fog: soft patches drift along the foggy stretches, thicker when the visibility is worse, and rear fog lights come on under 100 metres
+const thick=i=>{const c=wat(i);if(!c||!hazards(c).includes('fog'))return 0;const v=c.visibility;return v==null?.5:.4+.6*Math.max(0,Math.min(1,1-Math.log10(Math.max(v,1)/100)))},veil=[0,0];let MI=[];
+function drift(){const g=$('mist');if(!g||!MI.length)return;const t=performance.now()/1000;
+  MI.forEach((q,n)=>{const e=g.children[n];if(!e)return;const u=(t/q.s+q.p)%1,[x,y]=segs.at(q.a+(q.b-q.a)*u,0);
+    e.setAttribute('transform',`translate(${(x+q.w*Math.sin(6.28*(u+q.p))).toFixed(1)} ${(y+q.w*Math.cos(6.28*(u*.7+q.p))).toFixed(1)}) scale(${q.r.toFixed(1)})`);e.setAttribute('opacity',(q.k*Math.min(1,4*u,4*(1-u))).toFixed(2))})}
+function mists(){
+  const g=$('mist');MI=[];if(!g||!segs.at)return;
+  if(wxOn&&wx){const L=[...J.keys()].filter(i=>thick(i)>0),k=Math.min(segs.tiny?3:4,Math.ceil((segs.tiny?45:80)/(L.length||1))),R0=segs.off+segs.tw/2;
+    for(const i of L)for(let n=0;n<k;n++){const a=nodes[i],l=segs.end(i)-a,m=a+l*(n+.5)/k,h=l*.45,w=i%2?1:-1;MI.push({a:m-h*w,b:m+h*w,p:(n/k+i*.37)%1,s:13+(i*5+n*3)%6,w:segs.tiny?2:5,r:R0*(1+.25*((i+n)%2)),k:.34*thick(i)})}}
+  g.innerHTML=MI.map(()=>'<circle r="1" fill="url(#mg)"/>').join('');drift();
+}
 // which stretch a car is on, and how briskly it should go there (exaggerated so the change is easy to see)
 const under=f=>{let i=X;while(i>0&&f<nodes[i])i--;return f<nodes[0]?X:i};
 const pace=v=>!v?1.2:v>=60?.45:v>=50?.3:v>=40?.18:.11;
@@ -329,7 +340,8 @@ function tick(t){const dt=Math.min(.05,(t-last)/1000);last=t;
     now[d]+=(want-now[d])*Math.min(1,dt*3); // brake and pull away smoothly
     cars[d]=((cars[d]+(d?-1:1)*now[d]*dt/40)%1+1)%1}
     for(const d of[0,1])cap[d]=snowy(under(cars[d]))?Math.min(1,cap[d]+dt/1.5):Math.max(0,cap[d]-dt/3.5); // settles in 1.5 s, melts in 3.5
-    place();fall()}
+    for(const d of[0,1]){const w=thick(under(cars[d]));veil[d]+=(w-veil[d])*Math.min(1,dt*2.5)} // fades in and out of the fog
+    place();fall();drift()}
   requestAnimationFrame(tick)}
 // a circular arrow in the colour of the limit, with the limit inside it
 function dial(v,d,c){
@@ -388,7 +400,7 @@ function fit(){ // keep the centre panel clear of the ring and of any signs alon
 function drawWx(){
   $('wxbox').hidden=!wxOn;$('wet').setAttribute('aria-pressed',wxOn);
   document.querySelectorAll('.wk').forEach(e=>e.hidden=!wxOn);
-  flakes();if(!wxOn||!wx){$('band').innerHTML=$('wx').innerHTML='';return}
+  flakes();mists();if(!wxOn||!wx){$('band').innerHTML=$('wx').innerHTML='';return}
   const{at,line,end,off,tw,tiny}=segs,R=runs().filter(q=>q.h.length);let b='',k='';
   for(const q of R){const c=HAZ[q.h[0]][1];
     for(let i=q.a;i<=q.b;i++)b+=`<polyline points="${line(nodes[i],end(i),0)}" fill="none" stroke="${c}" stroke-width="${off*2-tw-(tiny?4:7)}"/>`;
